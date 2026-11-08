@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3 uid="uid://rnkynd7oip5x"]
+
+[ext_resource type="Texture2D" uid="uid://b3y0e16gqo4bo" path="res://Images/Dandelion.png" id="1_3bdlp"]
+[ext_resource type="Script" path="res://Scripts/resourceNode.gd" id="1_16xf2"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_adt00"]
+radius = 14.0
+
+[node name="resource_node" type="Area2D" groups=["ResourceNode"]]
+collision_layer = 2
+collision_mask = 7
+script = ExtResource("1_16xf2")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(-6, 16)
+texture = ExtResource("1_3bdlp")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(1, 0)
+shape = SubResource("CircleShape2D_adt00")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

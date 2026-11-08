@@ -1,0 +1,103 @@
+class_name Tile extends Area2D
+
+# Debug Variables
+const superDebug = true
+const stateDebug = true
+
+
+const ActiveCellStateThreshold = 3
+const TempStateThreshold = 2
+
+var cellName: String = ""
+
+var currentState = 0
+var currentStorageCapacity = 0
+# Values: storageCapacity
+const stateStats = {
+	0: [0],
+	3: [50],
+	4: [0]
+}
+
+var currentTemperature = 0
+const UpdateTemperatureTime = 5
+
+# Called when the node enters the scene tree for the first time.
+func _ready():
+	pass
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta):
+	pass
+
+func _on_mouse_entered():
+	if currentState == 0:
+		var nearbyThings = $TemperatureCircle.get_overlapping_areas()
+		var hasNeighborCell = false
+		
+		for thing in nearbyThings:
+			if thing.is_in_group("HiveCell") and thing.currentState >= ActiveCellStateThreshold:
+				hasNeighborCell = true
+				break
+		
+		updateSprite(2 if hasNeighborCell else 1, "Mouse entered empty cell")
+
+func _on_mouse_exited():
+	if currentState == 0:
+		updateSprite(0, "Mouse exited empty cell")
+
+func setState(state: int, reason=""):
+	if superDebug and stateDebug:
+		print("__________________________________________")
+		print("Cell Name %s" % cellName)
+		print("Attempting State: %s -> %s" % [currentState, state])
+		print("Reason: %s" % reason)
+	
+	currentState = state
+	
+	if superDebug and stateDebug:
+		print("Updating Sprite")
+		print("Updating Temperature Timer")
+		print("__________________________________________")
+	updateSprite(currentState)
+	
+	if currentState >= ActiveCellStateThreshold:
+		$UpdateTemperatureTimer.paused = false
+	else:
+		$UpdateTemperatureTimer.paused = true
+		resetTimer()
+
+func updateSprite(spriteFrame, reason=""):
+	if superDebug and stateDebug:
+		print("__________________________________________")
+		print("Cell Name %s" % cellName)
+		print("Attempting Animation: %s -> %s" % [$AnimatedSprite2D.frame, spriteFrame])
+		print("Reason: %s" % reason)
+		print("__________________________________________")
+	
+	$AnimatedSprite2D.set_frame(spriteFrame)
+
+func getNeighborCells():
+	var nearbyThings = $TemperatureCircle.get_overlapping_areas()
+
+	var neighborCells = []
+	for thing in nearbyThings:
+		if thing.is_in_group("HiveCell"): 
+			neighborCells.append(thing)
+	return neighborCells
+
+func getSetToGlobaltemperature():
+	EventHandler.RequestGlobalTemperature.emit(self)
+	# The game port then sets the 
+	# temperature of this Hive Cell to the global temperature
+	
+func updateTemperature(temperature):
+	currentTemperature = temperature
+
+func resetTimer():
+	$UpdateTemperatureTimer.start(UpdateTemperatureTime)
+
+
+func _on_update_temperature_timer_timeout():
+	
+	pass # Replace with function body.

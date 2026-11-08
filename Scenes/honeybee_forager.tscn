@@ -1,0 +1,43 @@
+[gd_scene load_steps=5 format=3 uid="uid://crjrhptppxwsa"]
+
+[ext_resource type="Script" path="res://Scripts/honeyBee.gd" id="1_tk7uh"]
+[ext_resource type="Texture2D" uid="uid://bsku0vqevkjcp" path="res://Images/HoneyBee.png" id="2_xucqk"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_i6gea"]
+radius = 12.0
+height = 64.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pcb5m"]
+
+[node name="honeybee_forager" type="CharacterBody2D" groups=["Bee"]]
+collision_mask = 6
+script = ExtResource("1_tk7uh")
+
+[node name="BeeBodyShape" type="CollisionShape2D" parent="."]
+shape = SubResource("CapsuleShape2D_i6gea")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(-2, 1)
+texture = ExtResource("2_xucqk")
+
+[node name="FlowerDetection" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 6
+
+[node name="FlowerDetection" type="CollisionShape2D" parent="FlowerDetection"]
+shape = SubResource("CircleShape2D_pcb5m")
+debug_color = Color(0, 0.6, 0.701961, 0.419608)
+
+[node name="GatherTimer" type="Timer" parent="."]
+wait_time = 5.0
+one_shot = true
+
+[node name="NoFlowersFound" type="Timer" parent="."]
+wait_time = 10.0
+autostart = true
+
+[node name="DeadFlower" type="Timer" parent="."]
+
+[connection signal="area_entered" from="FlowerDetection" to="." method="_on_flower_detection_area_entered"]
+[connection signal="timeout" from="GatherTimer" to="." method="_on_gather_timer_timeout"]
+[connection signal="timeout" from="NoFlowersFound" to="." method="_on_no_flowers_timeout"]
