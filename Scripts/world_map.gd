@@ -7,7 +7,7 @@ var activeScene: bool = true
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
-	$honeybee_forager.homeHivePosition = $WorldMapHive.position	
+	$honeybee_forager.homeHivePosition = $WorldMapHive.position
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):

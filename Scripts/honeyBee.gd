@@ -14,12 +14,18 @@ const stateDebugging = true
 var flightSpeed: float = 200 # Pixels per second
 var turnRadius: float = PI # Turn radians per second
 
+# Simulation Stats
+var hunger = 100
+var longevity = 100
+
 # Resource Stats
 var maxPollenBasket: int = 20
 var maxCropSize: int = 20
 var gatheringRateScalar: int = 15
-var fullThreshold: float = 0.8
 var resourceNodeDetectionRadius: int = 30 # How large a radius a bee might detect a flower
+
+# Resource Constants
+const fullThreshold: float = 0.8
 
 # Gathering Rate Percentage should always sum to 1
 var gatheringRatePercentage: Vector4 = Vector4(.5, .1, .3, .1)
@@ -30,16 +36,19 @@ var rawResources: Vector4 = Vector4.ZERO
 
 # State Machine
 var currentState = 0
+# Selection Group 0 is the standard forage selection group set to the hive
+# All other selection groups are away from the hive
 var beeSelectionGroup = 0
 var canGather = true
-# Travel to click ends when the bee returns to the hive or reaches the clicked position
-var travelToClick = false 
+# Travel to expedition determiens whether the bee is doing passive foraging or 
+# is going to an expedition point. Will be controlled by a UI in the future.
+var travelToExpedition = true
 const startingSearchRadius = 500
 var searchRadius = 500
 
 # Different Positions
 @export var homeHivePosition: Vector2
-var clickedPosition: Vector2
+var expeditionPosition: Vector2
 var resourceNodePositions: Dictionary = {}
 var targetDistanceThreshold: int = 125
 # Movement Necesities
@@ -47,63 +56,59 @@ var currentRotation: float = 0
 var targetRotation: float = 0
 var targetPosition: Vector2
 
-# Simulation Stats
-var hunger = 100
-var longevity = 100
-
-
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	targetPosition = position
 	set_state(-1, "Spawned In")
 	$FlowerDetection.scale = Vector2(resourceNodeDetectionRadius, resourceNodeDetectionRadius)
+	EventHandler.expeditionMarkerUpdated.connect(updateExpedition)
 	
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
-	
 	#region AI handling
 	match currentState:
 		# Non 0 states set new positions
 		-1: # Go to a new random location. This is the error handling state
-			select_new_search_position(searchRadius, homeHivePosition)
+			# If in expedition mode do it from the expedition position, otherwise the hive location
+			var searchLocation = expeditionPosition if travelToExpedition else homeHivePosition
+			select_new_search_position(searchRadius, searchLocation)
 		0: # Going to position
 			pass
 		1: # Returning to the hive
 			# This state can not be interrupted
 			targetPosition = homeHivePosition
 		2: # Selecting best flower location
-			select_resource_node_target(travelToClick)
-		3: # Go to a clicked location	
-			targetPosition = clickedPosition
-			# End traveling to click if within 50 pixels
+			select_resource_node_target(travelToExpedition)
+		3: # Go to assigned expedition marker
+			targetPosition = expeditionPosition
+			# End traveling to marker if within 50 pixels
 			
 		
 	#endregion
 	updateMovement(delta)
 	
-	
+	#region Near Target Position
 	var nearTargetPosition = (targetPosition - position).length() < targetDistanceThreshold
 	# When you are near your target position start NoFlowersTimer
-	if nearTargetPosition:
-		if currentState == 3:
-			if processDebug and superDebug:
-				print("Near Clicked Position")
-			travelToClick = false
-
+	#if nearTargetPosition:
+		#if currentState == 3:
+			#travelToExpedition = false
+	#
 	# If you are near the target positioin run no flowers, otherwise don't.
 	$NoFlowersFound.paused = not nearTargetPosition
-	
-	
+	#endregion
+
 	# Clicking Handling
-	if Input.is_action_just_released("left_mouse_button"):
-		var mousePosition = get_global_mouse_position()
-		if superDebug and processDebug:
-			print("Mouse Position: ", mousePosition)
-		clickedPosition = mousePosition
-		travelToClick = true
-		set_state(3, "Mouse Clicked")
-		reset_no_flowers_timer()
+	#if Input.is_action_just_released("left_mouse_button"):
+		#if EventHandler.getMouseMode() == 0:
+			#var mousePosition = get_global_mouse_position()
+			#if superDebug and processDebug:
+				#print("Mouse Position: ", mousePosition)
+			#expeditionPosition = mousePosition
+			# travelToExpedition = true
+			#set_state(3, "Expedition updated")
+			#reset_no_flowers_timer()
 	
 	if superDebug and processDebug:
 		print("__________________________________________")
@@ -227,7 +232,7 @@ func gather_resources(offeredResources: Vector4, resourcePosition: Vector2):
 	# Return to the hive and deposit resources if resources are near full
 	if rawResources.dot(Vector4.ONE) >= (maxCropSize + maxPollenBasket) * fullThreshold:
 		set_state(1, "Resources full")
-	elif travelToClick: # Otherwise continue to the clicked area
+	elif travelToExpedition: # Otherwise continue to the clicked area
 		set_state(3, "Resuming Path")
 	else: # Or go foraging for flowers
 		set_state(-1, "Search for new flowers")
@@ -287,6 +292,7 @@ func select_resource_node_target(closest = false):
 		set_state(-1, "Error: Could not find position in resourceNodePositions")
 
 # Collisions
+
 func _on_flower_detection_area_entered(area):
 	# Colliding with resource nodes
 	if area.is_in_group("ResourceNode"):
@@ -303,7 +309,7 @@ func _on_flower_detection_area_entered(area):
 		# Let the bee decide which flower to go to on detection
 		
 		set_state(2, "resource_node_entered_detector")
-
+#region flower priority
 func assignPriority(resourceNode):
 	if resourceNode == null:
 		return 0
@@ -331,12 +337,13 @@ func assignDistancePriority(resourcePosition: Vector2):
 	var travelPriority = maxTravelDistance - travelSeconds
 	travelPriority = clamp(remap(travelPriority, 0, 20, 0, 5), 0, 5)
 	return travelPriority
+#endregion
 
 func _on_gather_timer_timeout():
 	canGather = true
 	# Need to integrate this with clicking
-	if travelToClick:
-		set_state(3, "Continuing to click")
+	if travelToExpedition:
+		set_state(3, "Continuing to Expedition")
 	else:
 		set_state(2, "can_gather_timeout")
 
@@ -352,12 +359,8 @@ func _on_no_flowers_timeout():
 	set_state(2, "no_flowers_timeout")
 	
 func reset_no_flowers_timer():
-	var hiveDistance = (position - homeHivePosition).length()
-	# The next flower could be as far as the search radius
-	# The time is the total distance / flight speed to get the approximate
-	# number of seconds till no flowers found is reasonable.
-	# Multiplied by 1.2 for wiggle room.
-	var estimatedResourceTime = (hiveDistance + searchRadius) / flightSpeed * 2.5
+	# Set the flower timer to 2 when running. Should only be running when
+	# gotten to an expedition or flower point.
 	$NoFlowersFound.start(2)
 	
 ## Attempt to set the state of the bee
@@ -398,7 +401,7 @@ func depositResourceAmount():
 	# Need to integrate this with clicking
 	set_state(2, "Bee deposited resources at hive")
 	
-	travelToClick = false
+	# travelToExpedition = false
 	
 	return depositingResources
 	
@@ -406,3 +409,8 @@ func giveResources(resourcesGiven: Vector4):
 	# This could cause bugs in the future. The resources given will
 	# need to not exceed the max crop and basket space.
 	rawResources += resourcesGiven
+
+func updateExpedition(markerNumber, markerPosition):
+	if markerNumber == beeSelectionGroup:
+		expeditionPosition = markerPosition
+	

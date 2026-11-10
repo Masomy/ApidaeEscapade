@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://btpp6v2273vig"]
+[gd_scene format=3 uid="uid://btpp6v2273vig"]
 
-[ext_resource type="Script" path="res://Scripts/eventHandler.gd" id="1_12e3n"]
+[ext_resource type="Script" uid="uid://hchfyxoba15l" path="res://Scripts/eventHandler.gd" id="1_12e3n"]
 
-[node name="eventHandler" type="Node"]
+[node name="eventHandler" type="Node" unique_id=1705825018]
 script = ExtResource("1_12e3n")

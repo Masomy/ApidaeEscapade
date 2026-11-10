@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://bliuqtyr26s6r"]
+
+[ext_resource type="Script" uid="uid://dtvt723wdx26t" path="res://Scripts/expedition_indicator.gd" id="1_4okco"]
+
+[node name="ExpeditionIndicator" type="Node2D" unique_id=619785868]
+script = ExtResource("1_4okco")
+
+[node name="Shape" type="ColorRect" parent="." unique_id=415842974]
+offset_right = 15.0
+offset_bottom = 23.0
+color = Color(0.42662993, 0.55469036, 0.96301204, 1)
+
+[node name="Label" type="Label" parent="Shape" unique_id=1699017400]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 49.0
+text = "1
+"

@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://cl15cnhu82p87"]
+
+[ext_resource type="Script" uid="uid://cqk1turwel3x" path="res://Scripts/expedition_marker.gd" id="1_s8q3g"]
+[ext_resource type="PackedScene" uid="uid://bliuqtyr26s6r" path="res://Scenes/expeditionIndicator.tscn" id="2_ydonf"]
+
+[node name="ExpeditionTracker" type="Node2D" unique_id=902353086]
+script = ExtResource("1_s8q3g")
+expeditionIndicator = ExtResource("2_ydonf")

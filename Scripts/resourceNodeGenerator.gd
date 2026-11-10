@@ -13,7 +13,6 @@ var spawnLikelihood: float = 1
 func _ready():
 	pass # Replace with function body.
 
-
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
 	pass
@@ -28,4 +27,3 @@ func _resource_node_spawner_timeout():
 	
 	#print("Set position randomly to", randVector)
 	get_parent().add_child(resourceNode)
-

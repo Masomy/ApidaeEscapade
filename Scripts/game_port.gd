@@ -67,5 +67,4 @@ func getTotalStoredResources():
 
 # Temperature Functions
 func getCurrentTemperature(specificEntity):
-	specificEntity
 	return currentGlobalTemperature

@@ -1,33 +1,33 @@
-[gd_scene load_steps=4 format=3 uid="uid://jtwkshjpxnew"]
+[gd_scene format=3 uid="uid://jtwkshjpxnew"]
 
-[ext_resource type="Script" path="res://Scripts/game_port.gd" id="1_030d5"]
+[ext_resource type="Script" uid="uid://165qcgi0uuug" path="res://Scripts/game_port.gd" id="1_030d5"]
 [ext_resource type="PackedScene" uid="uid://rdui3kssarkh" path="res://Scenes/world_map.tscn" id="1_pl545"]
 [ext_resource type="PackedScene" uid="uid://8qikwakic7nw" path="res://Scenes/hive_map.tscn" id="3_ugmu1"]
 
-[node name="GamePort" type="Node2D"]
+[node name="GamePort" type="Node2D" unique_id=399291201]
 script = ExtResource("1_030d5")
 
-[node name="CanvasLayer" type="CanvasLayer" parent="."]
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1846736161]
 
-[node name="Main Scene" type="Control" parent="."]
+[node name="Main Scene" type="Control" parent="." unique_id=899826160]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1999.0
 offset_bottom = 1121.0
 
-[node name="Active Display" type="SubViewportContainer" parent="Main Scene"]
+[node name="Active Display" type="SubViewportContainer" parent="Main Scene" unique_id=1134723537]
 layout_mode = 1
 offset_right = 2000.0
 offset_bottom = 1125.0
 
-[node name="World Map Viewport" type="SubViewport" parent="Main Scene/Active Display"]
+[node name="World Map Viewport" type="SubViewport" parent="Main Scene/Active Display" unique_id=1645901901]
 handle_input_locally = false
 size = Vector2i(2000, 1125)
 render_target_update_mode = 4
 
-[node name="world_map" parent="Main Scene/Active Display/World Map Viewport" instance=ExtResource("1_pl545")]
+[node name="world_map" parent="Main Scene/Active Display/World Map Viewport" unique_id=848446297 instance=ExtResource("1_pl545")]
 
-[node name="Controls Container" type="HBoxContainer" parent="Main Scene"]
+[node name="Controls Container" type="HBoxContainer" parent="Main Scene" unique_id=454902862]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -38,28 +38,28 @@ grow_vertical = 0
 size_flags_horizontal = 0
 size_flags_vertical = 8
 
-[node name="Minimap Container" type="SubViewportContainer" parent="Main Scene/Controls Container"]
+[node name="Minimap Container" type="SubViewportContainer" parent="Main Scene/Controls Container" unique_id=2000093229]
 layout_mode = 2
 
-[node name="SubViewport" type="SubViewport" parent="Main Scene/Controls Container/Minimap Container"]
+[node name="SubViewport" type="SubViewport" parent="Main Scene/Controls Container/Minimap Container" unique_id=312482702]
 handle_input_locally = false
 size = Vector2i(300, 300)
 render_target_update_mode = 4
 
-[node name="HiveMap" parent="Main Scene/Controls Container/Minimap Container/SubViewport" instance=ExtResource("3_ugmu1")]
+[node name="HiveMap" parent="Main Scene/Controls Container/Minimap Container/SubViewport" unique_id=932400036 instance=ExtResource("3_ugmu1")]
 
-[node name="Upper Label Container" type="HBoxContainer" parent="Main Scene"]
+[node name="Upper Label Container" type="HBoxContainer" parent="Main Scene" unique_id=693417815]
 layout_mode = 1
 offset_right = 56.0
 offset_bottom = 26.0
 size_flags_horizontal = 0
 size_flags_vertical = 0
 
-[node name="Label" type="Label" parent="Main Scene/Upper Label Container"]
+[node name="Label" type="Label" parent="Main Scene/Upper Label Container" unique_id=1360012175]
 layout_mode = 2
 text = "Testing"
 
-[node name="ResourceLabels" type="VBoxContainer" parent="Main Scene"]
+[node name="ResourceLabels" type="VBoxContainer" parent="Main Scene" unique_id=546606984]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -68,11 +68,11 @@ offset_left = -548.0
 offset_bottom = 77.0
 grow_horizontal = 0
 
-[node name="RawResources" type="Label" parent="Main Scene/ResourceLabels"]
+[node name="RawResources" type="Label" parent="Main Scene/ResourceLabels" unique_id=640901687]
 layout_mode = 2
 
-[node name="RefinedResources" type="Label" parent="Main Scene/ResourceLabels"]
+[node name="RefinedResources" type="Label" parent="Main Scene/ResourceLabels" unique_id=153169468]
 layout_mode = 2
 
-[node name="TotalResources" type="Label" parent="Main Scene/ResourceLabels"]
+[node name="TotalResources" type="Label" parent="Main Scene/ResourceLabels" unique_id=1180615641]
 layout_mode = 2
