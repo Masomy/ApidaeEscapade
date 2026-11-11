@@ -221,7 +221,7 @@ func gather_resources(offeredResources: Vector4, resourcePosition: Vector2):
 	# Return to the hive and deposit resources if resources are near full
 	if rawResources.dot(Vector4.ONE) >= (maxCropSize + maxPollenBasket) * fullThreshold:
 		set_state(1, "Resources full")
-		print("Resources Full")
+		if superDebug and gatherResourcesDebug: print("Resources Full")
 	else: # Or go foraging for flowers
 		set_state(-1, "Search for new flowers")
 	

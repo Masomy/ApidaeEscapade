@@ -34,6 +34,11 @@ func beeDepositedResources(beeBody):
 		return
 	
 	var remainingHiveSpace = maxResources - getTotalStoredResources()
+	
+	if remainingHiveSpace < 0:
+		beeBody.giveResources(addedRawResources)
+		return
+	
 	var resourceSpaceRatio = remainingHiveSpace / addedRawResources.dot(Vector4.ONE)
 	# If there is space left in the hive for resoruces then add all given resoruces
 	if  resourceSpaceRatio > 1:

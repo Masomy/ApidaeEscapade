@@ -26,6 +26,7 @@ size = Vector2i(2000, 1125)
 render_target_update_mode = 4
 
 [node name="world_map" parent="Main Scene/Active Display/World Map Viewport" unique_id=848446297 instance=ExtResource("1_pl545")]
+startingBees = 5
 
 [node name="Controls Container" type="HBoxContainer" parent="Main Scene" unique_id=454902862]
 layout_mode = 1
