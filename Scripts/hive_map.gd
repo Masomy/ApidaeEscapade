@@ -31,9 +31,7 @@ var cellsGenerated = 0
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	makeHiveCellGrid(GridStartingPosition, GridLength, GridHeight)
-	for type in StartingCells:
-		for cell in StartingCells[type]:
-			cells[cell].setState(type, "Starting Hive Position")
+	initStartingCells()
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
@@ -61,3 +59,7 @@ func makeHiveCellGrid(startingPosition: Vector2, horizontalLength: int, vertical
 		
 	print("Cells Generated: %d" % cellsGenerated)
 		
+func initStartingCells():
+	for type in StartingCells:
+		for cell in StartingCells[type]:
+			cells[cell].setState(type, "Starting Hive Position")

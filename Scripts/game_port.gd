@@ -1,5 +1,7 @@
 extends Node2D
 
+const superDebug = true
+
 # Nectar, Water, Pollen, Plant Resin
 const StartingRawResources: Vector4 = Vector4(50, 25, 50, 25)
 # Honey, Bee Bread, Propolis
@@ -16,11 +18,13 @@ var currentRefinedResources = StartingRefinedResources
 const BaseLineTemperature = 24
 var currentGlobalTemperature = BaseLineTemperature
 
-# Called when the node enters the scene tree for the first time.
-func _ready():
+func _init() -> void:
 	EventHandler.beeDepositedResources.connect(beeDepositedResources)
 	EventHandler.hiveCellStorageChanged.connect(updateMaxResources)
-	#EventHandler.RequestGlobalTemperature.connect(getCurrentTemperature)
+
+# Called when the node enters the scene tree for the first time.
+func _ready():
+	pass
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
@@ -72,7 +76,14 @@ func updateTotalResources():
 	$"Main Scene/ResourceLabels/TotalResources".text = updateText
 
 func updateMaxResources(amountChanged):
+	if superDebug:
+		print("Max Resource Change: ", amountChanged)
+		print("Before: ", maxResources)
+		
 	maxResources += amountChanged
+	
+	if superDebug:
+		print("After: ", maxResources)
 
 func getTotalStoredResources():
 	return currentRawResources.dot(Vector4.ONE) + currentRefinedResources.dot(Vector3.ONE)

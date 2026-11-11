@@ -1,8 +1,9 @@
 class_name Tile extends Area2D
 
 # Debug Variables
-const superDebug = false
+const superDebug = true
 const stateDebug = true
+const animationDebug = false
 
 const ActiveCellStateThreshold = 3
 const TempStateThreshold = 2
@@ -40,7 +41,7 @@ func _on_mouse_entered():
 			if thing.is_in_group("HiveCell") and thing.currentState >= ActiveCellStateThreshold:
 				hasNeighborCell = true
 				break
-		
+
 		updateSprite(2 if hasNeighborCell else 1, "Mouse entered empty cell")
 
 func _on_mouse_exited():
@@ -62,6 +63,8 @@ func setState(state: int, reason=""):
 	var storageDifference = stateStats[currentState][0] - currentStorageCapacity
 	currentStorageCapacity += storageDifference
 	if storageDifference != 0:
+		if superDebug and stateDebug:
+			print("Trying to update storage capacity")
 		EventHandler.hiveCellStorageChanged.emit(storageDifference)
 	
 	
@@ -78,7 +81,7 @@ func setState(state: int, reason=""):
 		resetTimer()
 
 func updateSprite(spriteFrame, reason=""):
-	if superDebug and stateDebug:
+	if superDebug and animationDebug:
 		print("__________________________________________")
 		print("Cell Name %s" % cellName)
 		print("Attempting Animation: %s -> %s" % [$AnimatedSprite2D.frame, spriteFrame])
