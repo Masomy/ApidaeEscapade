@@ -7,7 +7,7 @@ const processDebug = false
 const gatherResourcesDebug = false
 const selectResourceNodeDebug = false
 const flowerDetectionDebug = false
-const stateDebugging = true
+const stateDebugging = false
 
 # Starting Stats, largely unchanging once established other than by aging.
 # Movement Stats
@@ -38,11 +38,11 @@ var rawResources: Vector4 = Vector4.ZERO
 var currentState = 0
 # Selection Group 0 is the standard forage selection group set to the hive
 # All other selection groups are away from the hive
-var beeSelectionGroup = 0
+var beeSelectionGroup = 1
 var canGather = true
 # Travel to expedition determiens whether the bee is doing passive foraging or 
 # is going to an expedition point. Will be controlled by a UI in the future.
-var travelToExpedition = true
+var initialExpeditionTravel = false
 const startingSearchRadius = 500
 var searchRadius = 500
 
@@ -50,7 +50,9 @@ var searchRadius = 500
 @export var homeHivePosition: Vector2
 var expeditionPosition: Vector2
 var resourceNodePositions: Dictionary = {}
+
 var targetDistanceThreshold: int = 125
+
 # Movement Necesities
 var currentRotation: float = 0
 var targetRotation: float = 0
@@ -71,15 +73,14 @@ func _process(delta):
 		# Non 0 states set new positions
 		-1: # Go to a new random location. This is the error handling state
 			# If in expedition mode do it from the expedition position, otherwise the hive location
-			var searchLocation = expeditionPosition if travelToExpedition else homeHivePosition
-			select_new_search_position(searchRadius, searchLocation)
+			select_new_search_position(searchRadius, expeditionPosition)
 		0: # Going to position
 			pass
 		1: # Returning to the hive
 			# This state can not be interrupted
 			targetPosition = homeHivePosition
 		2: # Selecting best flower location
-			select_resource_node_target(travelToExpedition)
+			select_resource_node_target()
 		3: # Go to assigned expedition marker
 			targetPosition = expeditionPosition
 			# End traveling to marker if within 50 pixels
@@ -90,25 +91,11 @@ func _process(delta):
 	
 	#region Near Target Position
 	var nearTargetPosition = (targetPosition - position).length() < targetDistanceThreshold
-	# When you are near your target position start NoFlowersTimer
-	#if nearTargetPosition:
-		#if currentState == 3:
-			#travelToExpedition = false
-	#
+	if nearTargetPosition:
+		initialExpeditionTravel = false
 	# If you are near the target positioin run no flowers, otherwise don't.
 	$NoFlowersFound.paused = not nearTargetPosition
 	#endregion
-
-	# Clicking Handling
-	#if Input.is_action_just_released("left_mouse_button"):
-		#if EventHandler.getMouseMode() == 0:
-			#var mousePosition = get_global_mouse_position()
-			#if superDebug and processDebug:
-				#print("Mouse Position: ", mousePosition)
-			#expeditionPosition = mousePosition
-			# travelToExpedition = true
-			#set_state(3, "Expedition updated")
-			#reset_no_flowers_timer()
 	
 	if superDebug and processDebug:
 		print("__________________________________________")
@@ -161,13 +148,15 @@ func gather_resources(offeredResources: Vector4, resourcePosition: Vector2):
 	if resourceNodePositions.has(resourcePosition):
 		resourceNodePositions[resourcePosition] -= assignResourcePriority(offeredResources)
 	
+	var resourcesToBeGathered = gatheringRatePercentage * gatheringRateScalar
+	
 	if superDebug and gatherResourcesDebug:
 		print("____________________________________")
 		print("Bee: ", beeName)
 		print("Gathering attempt")
-		print("Offered Resources(Nectar, Water, Pollen, Plant Resin)\n", offeredResources)
-	
-	var resourcesToBeGathered = gatheringRatePercentage * gatheringRateScalar
+		print("Offered Resources(Nectar, Water, Pollen, Plant Resin)\n\t\t\t", offeredResources)
+		print("Current Resources(Nectar, Water, Pollen, Plant Resin)\n\t\t\t", rawResources)
+		print("Resources to be Gathered: ", resourcesToBeGathered)
 	
 	# Account for the resource node not having all of the resources that can be gathered.
 	for x in range(4):
@@ -232,8 +221,7 @@ func gather_resources(offeredResources: Vector4, resourcePosition: Vector2):
 	# Return to the hive and deposit resources if resources are near full
 	if rawResources.dot(Vector4.ONE) >= (maxCropSize + maxPollenBasket) * fullThreshold:
 		set_state(1, "Resources full")
-	elif travelToExpedition: # Otherwise continue to the clicked area
-		set_state(3, "Resuming Path")
+		print("Resources Full")
 	else: # Or go foraging for flowers
 		set_state(-1, "Search for new flowers")
 	
@@ -333,7 +321,7 @@ func assignDistancePriority(resourcePosition: Vector2):
 	# 20 Seconds is the farthest to travel for resources, 20 distance = 0 priority
 	# 0 Seconds is the best, 0 distance = 5 priority
 	var maxTravelDistance = 20
-	var travelSeconds = (resourcePosition-homeHivePosition).length() / flightSpeed
+	var travelSeconds = (resourcePosition-expeditionPosition).length() / flightSpeed
 	var travelPriority = maxTravelDistance - travelSeconds
 	travelPriority = clamp(remap(travelPriority, 0, 20, 0, 5), 0, 5)
 	return travelPriority
@@ -341,10 +329,7 @@ func assignDistancePriority(resourcePosition: Vector2):
 
 func _on_gather_timer_timeout():
 	canGather = true
-	# Need to integrate this with clicking
-	if travelToExpedition:
-		set_state(3, "Continuing to Expedition")
-	else:
+	if not initialExpeditionTravel:
 		set_state(2, "can_gather_timeout")
 
 func _on_no_flowers_timeout():
@@ -389,7 +374,8 @@ func reset_state(reason=""):
 	currentState=0
 	if superDebug and stateDebugging and reason != "":
 		print("Reset State Reason: ", reason)
-	
+
+#region Handling Hive Resource Interaction
 ## The bee determines what resources it wants to deposit at a hive and returns them
 func depositResourceAmount():
 	# Here is where the logic of how many resources to deposit will go
@@ -401,16 +387,30 @@ func depositResourceAmount():
 	# Need to integrate this with clicking
 	set_state(2, "Bee deposited resources at hive")
 	
-	# travelToExpedition = false
-	
 	return depositingResources
 	
 func giveResources(resourcesGiven: Vector4):
 	# This could cause bugs in the future. The resources given will
 	# need to not exceed the max crop and basket space.
 	rawResources += resourcesGiven
+#endregion
 
+#region Expedition changes and movement
 func updateExpedition(markerNumber, markerPosition):
 	if markerNumber == beeSelectionGroup:
+		reassignPriorities(markerPosition)
 		expeditionPosition = markerPosition
-	
+		initialExpeditionTravel = true
+
+func changeExpeditionGroup(newBeeGroup):
+	# Needs to change which group it is apart of. 
+	# Involves updating the beeSelectionGroup, its expeditionPosition,
+	# and reassigning all resource node priorities relative to the new expedition
+	# position
+	EventHandler.beeGroupChanged.emit(newBeeGroup)
+
+func reassignPriorities(nextExpeditionPosition):
+	for key in resourceNodePositions.keys():
+		resourceNodePositions[key] -= assignDistancePriority(expeditionPosition)
+		resourceNodePositions[key] += assignDistancePriority(nextExpeditionPosition)
+#endregion

@@ -8,7 +8,7 @@ const StartingRefinedResources: Vector3 = Vector3(50, 20, 10)
 const StartingBees = 5
 const MaxBees = 200
 
-var maxResources = 1000
+var maxResources = 100
 var currentRawResources = StartingRawResources
 var currentRefinedResources = StartingRefinedResources
 
@@ -19,6 +19,7 @@ var currentGlobalTemperature = BaseLineTemperature
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	EventHandler.beeDepositedResources.connect(beeDepositedResources)
+	EventHandler.hiveCellStorageChanged.connect(updateMaxResources)
 	#EventHandler.RequestGlobalTemperature.connect(getCurrentTemperature)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -28,6 +29,10 @@ func _process(delta):
 # Resource 
 func beeDepositedResources(beeBody):
 	var addedRawResources = beeBody.depositResourceAmount()
+	
+	if addedRawResources == Vector4.ZERO:
+		return
+	
 	var remainingHiveSpace = maxResources - getTotalStoredResources()
 	var resourceSpaceRatio = remainingHiveSpace / addedRawResources.dot(Vector4.ONE)
 	# If there is space left in the hive for resoruces then add all given resoruces
@@ -61,9 +66,11 @@ func updateTotalResources():
 	updateText = updateText % [getTotalStoredResources(), maxResources]
 	$"Main Scene/ResourceLabels/TotalResources".text = updateText
 
+func updateMaxResources(amountChanged):
+	maxResources += amountChanged
+
 func getTotalStoredResources():
 	return currentRawResources.dot(Vector4.ONE) + currentRefinedResources.dot(Vector3.ONE)
-	
 
 # Temperature Functions
 func getCurrentTemperature(specificEntity):

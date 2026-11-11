@@ -1,17 +1,21 @@
-[gd_scene load_steps=5 format=3 uid="uid://8qikwakic7nw"]
+[gd_scene format=3 uid="uid://8qikwakic7nw"]
 
-[ext_resource type="Script" path="res://Scripts/hive_map.gd" id="1_kh32m"]
+[ext_resource type="Script" uid="uid://8saexlomrmll" path="res://Scripts/hive_map.gd" id="1_kh32m"]
 [ext_resource type="Texture2D" uid="uid://pxhsymyg6m0p" path="res://Images/HiveMapBackground.png" id="1_uds7u"]
 [ext_resource type="PackedScene" uid="uid://brfmypjbq5570" path="res://Scenes/hive_cell.tscn" id="2_30joq"]
-[ext_resource type="Script" path="res://Scripts/WorldMapCamera.gd" id="3_csmxh"]
+[ext_resource type="Script" uid="uid://4jendgqpx8tb" path="res://Scripts/WorldMapCamera.gd" id="3_csmxh"]
 
-[node name="HiveMap" type="Node2D"]
+[node name="HiveMap" type="Node2D" unique_id=1932195018]
 script = ExtResource("1_kh32m")
 hiveCell = ExtResource("2_30joq")
 
-[node name="Background" type="Sprite2D" parent="."]
+[node name="Background" type="Sprite2D" parent="." unique_id=1061329964]
 position = Vector2(856, 480)
 texture = ExtResource("1_uds7u")
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=561155722]
+limit_left = -1144
+limit_top = -1208
+limit_right = 2856
+limit_bottom = 2168
 script = ExtResource("3_csmxh")

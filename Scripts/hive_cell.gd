@@ -1,9 +1,8 @@
 class_name Tile extends Area2D
 
 # Debug Variables
-const superDebug = true
+const superDebug = false
 const stateDebug = true
-
 
 const ActiveCellStateThreshold = 3
 const TempStateThreshold = 2
@@ -11,13 +10,15 @@ const TempStateThreshold = 2
 var cellName: String = ""
 
 var currentState = 0
-var currentStorageCapacity = 0
+
 # Values: storageCapacity
 const stateStats = {
 	0: [0],
 	3: [50],
 	4: [0]
 }
+# Current stats
+var currentStorageCapacity = 0
 
 var currentTemperature = 0
 const UpdateTemperatureTime = 5
@@ -54,6 +55,15 @@ func setState(state: int, reason=""):
 		print("Reason: %s" % reason)
 	
 	currentState = state
+	
+	# Calculate the difference between the new stats and the old stats
+	# Adjust the current storage by that amount then emit that the storage
+	# capacity changed and the amount it changed by
+	var storageDifference = stateStats[currentState][0] - currentStorageCapacity
+	currentStorageCapacity += storageDifference
+	if storageDifference != 0:
+		EventHandler.hiveCellStorageChanged.emit(storageDifference)
+	
 	
 	if superDebug and stateDebug:
 		print("Updating Sprite")

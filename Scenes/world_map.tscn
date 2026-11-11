@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://br445b46yd510" path="res://Scripts/world_map.gd" id="1_k5q3a"]
 [ext_resource type="PackedScene" uid="uid://rnkynd7oip5x" path="res://Scenes/resource_node.tscn" id="2_06vi0"]
-[ext_resource type="PackedScene" uid="uid://bw2ppyl40h627" path="res://Scenes/honeybee_worker.tscn" id="2_07hux"]
 [ext_resource type="PackedScene" uid="uid://blrx2nytl6748" path="res://Scenes/resource_node_generator.tscn" id="3_yc8h2"]
 [ext_resource type="PackedScene" uid="uid://cwq4a4m33s56o" path="res://Scenes/world_map_hive.tscn" id="5_vmcq6"]
 [ext_resource type="PackedScene" uid="uid://cl15cnhu82p87" path="res://Scenes/expeditionTracker.tscn" id="7_ecn11"]
@@ -11,39 +10,32 @@
 [node name="world_map" type="Node2D" unique_id=1798100428]
 script = ExtResource("1_k5q3a")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=765135666]
-offset_left = -2342.0
-offset_top = -1644.0
-offset_right = 2542.0
-offset_bottom = 1971.0
-color = Color(0.196078, 0.564706, 0.372549, 1)
+[node name="Camera2D" type="Camera2D" parent="." unique_id=587286457]
+limit_enabled = false
+script = ExtResource("7_im13u")
+
+[node name="ColorRect2" type="ColorRect" parent="Camera2D" unique_id=800959473]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -8000.0
+offset_top = -4500.0
+offset_right = 8000.0
+offset_bottom = 4500.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.19607843, 0.5647059, 0.37254903, 1)
+metadata/_edit_use_anchors_ = true
 
 [node name="resource_node" parent="." unique_id=1010546994 instance=ExtResource("2_06vi0")]
 position = Vector2(557, -295)
-resourceGain = Vector4(0.5, 0.1, 0.25, 0.1)
 
 [node name="resourceNodeSpawner" parent="." unique_id=1467176065 instance=ExtResource("3_yc8h2")]
 position = Vector2(1, 3)
 
 [node name="WorldMapHive" parent="." unique_id=227580936 instance=ExtResource("5_vmcq6")]
 position = Vector2(-1, 1)
-
-[node name="honeybee_forager" parent="." unique_id=1101674702 instance=ExtResource("2_07hux")]
-beeName = "Bee 1"
-
-[node name="honeybee_forager2" parent="." unique_id=363645573 instance=ExtResource("2_07hux")]
-beeName = "Bee 2"
-
-[node name="honeybee_forager3" parent="." unique_id=1985008149 instance=ExtResource("2_07hux")]
-beeName = "Bee 3"
-
-[node name="honeybee_forager4" parent="." unique_id=1905437857 instance=ExtResource("2_07hux")]
-beeName = "Bee 4"
-
-[node name="honeybee_forager5" parent="." unique_id=436283611 instance=ExtResource("2_07hux")]
-beeName = "Bee 5"
-
-[node name="Camera2D" type="Camera2D" parent="." unique_id=587286457]
-script = ExtResource("7_im13u")
 
 [node name="ExpeditionMarker" parent="." unique_id=902353086 instance=ExtResource("7_ecn11")]

@@ -1,6 +1,6 @@
-[gd_scene load_steps=11 format=3 uid="uid://brfmypjbq5570"]
+[gd_scene format=3 uid="uid://brfmypjbq5570"]
 
-[ext_resource type="Script" path="res://Scripts/hive_cell.gd" id="1_u54ya"]
+[ext_resource type="Script" uid="uid://dg14nkayan4kd" path="res://Scripts/hive_cell.gd" id="1_u54ya"]
 [ext_resource type="Texture2D" uid="uid://djt3de553rke3" path="res://Images/HiveCellImage/HoneyComb.png" id="2_iilqe"]
 [ext_resource type="Texture2D" uid="uid://d0w2w82qb7j7d" path="res://Images/HiveCellImage/emptyCell.png" id="2_rto5k"]
 [ext_resource type="Texture2D" uid="uid://do4xn5it6y5fg" path="res://Images/HiveCellImage/redCell.png" id="3_co2kj"]
@@ -33,7 +33,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("7_pmoew")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 1.0
 }]
@@ -41,27 +41,27 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_to53d"]
 radius = 84.0536
 
-[node name="HiveCell" type="Area2D" groups=["HiveCell"]]
+[node name="HiveCell" type="Area2D" unique_id=1758107333 groups=["HiveCell"]]
 collision_layer = 8
 collision_mask = 8
 script = ExtResource("1_u54ya")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1774881919]
 sprite_frames = SubResource("SpriteFrames_50wlh")
 
-[node name="HexagonShape" type="CollisionPolygon2D" parent="."]
+[node name="HexagonShape" type="CollisionPolygon2D" parent="." unique_id=543843904]
 position = Vector2(0, -13)
 scale = Vector2(1, 2.3)
 polygon = PackedVector2Array(0, -8.69565, 29, -1.30435, 29, 12.6087, 0, 20, -29, 12.609, -29, -1.304)
 
-[node name="TemperatureCircle" type="Area2D" parent="."]
+[node name="TemperatureCircle" type="Area2D" parent="." unique_id=760656877]
 collision_layer = 8
 collision_mask = 8
 
-[node name="TempCircleCollision" type="CollisionShape2D" parent="TemperatureCircle"]
+[node name="TempCircleCollision" type="CollisionShape2D" parent="TemperatureCircle" unique_id=498639166]
 shape = SubResource("CircleShape2D_to53d")
 
-[node name="UpdateTemperatureTimer" type="Timer" parent="."]
+[node name="UpdateTemperatureTimer" type="Timer" parent="." unique_id=1736577572]
 wait_time = 5.0
 
 [connection signal="mouse_entered" from="." to="." method="_on_mouse_entered"]

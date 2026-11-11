@@ -31,7 +31,14 @@ func _process(delta):
 	#currentZoom = targetZoom
 	currentZoom = clamp(currentZoom, maxZoomOut, maxZoomIn)
 	
+	var cameraSize = get_viewport_rect().size
+	
+	var cameraSizeH = cameraSize[0] * .5
+	var cameraSizeV = cameraSize[1] * .5
+	
 	position += Input.get_vector("left", "right","up", "down") * cameraSpeed *  (1 / currentZoom)
+	position[0] = clamp(position[0], limit_left + cameraSizeH, limit_right - cameraSizeH)
+	position[1] = clamp(position[1], limit_top + cameraSizeV, limit_bottom - cameraSizeV)
 	if debug:
 		print("____________________________________")
 		print("Current Zoom: ", currentZoom)

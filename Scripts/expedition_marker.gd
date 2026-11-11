@@ -8,6 +8,7 @@ var expeditionMarkers: Dictionary = {}
 func _ready():
 	addExpeditionMarker(0)
 	expeditionMarkers[0][1].setVisibility(false)
+	
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
@@ -23,9 +24,14 @@ func _process(_delta: float) -> void:
 			expeditionMarkers[selectedExpeditionMarker][1].position = mousePosition
 			EventHandler.expeditionMarkerUpdated.emit(selectedExpeditionMarker, expeditionMarkers[selectedExpeditionMarker][0])
 
+func assignBeeGroup(beeGroupNumber):
+	if not expeditionMarkers.has(beeGroupNumber):
+		addExpeditionMarker(beeGroupNumber)
+		
+	EventHandler.expeditionMarkerUpdated.emit(beeGroupNumber, expeditionMarkers[beeGroupNumber][0])
+
 func addExpeditionMarker(markerNumber: int, markerPosition=Vector2.ZERO):
 	var indicator = expeditionIndicator.instantiate()
 	indicator.setLabel(str(markerNumber))
 	expeditionMarkers[markerNumber] = [markerPosition, indicator]
 	self.add_child(indicator)
-	
