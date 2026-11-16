@@ -9,6 +9,7 @@ const StartingRefinedResources: Vector3 = Vector3(50, 20, 10)
 
 const StartingBees = 5
 const MaxBees = 200
+var currentBees = 5
 
 var maxResources = 100
 var currentRawResources = StartingRawResources
@@ -30,7 +31,7 @@ func _ready():
 func _process(delta):
 	updateLabels()
 
-# Resource 
+#region Resource Handling
 func beeDepositedResources(beeBody):
 	var addedRawResources = beeBody.depositResourceAmount()
 	
@@ -42,7 +43,7 @@ func beeDepositedResources(beeBody):
 	if remainingHiveSpace < 0:
 		beeBody.giveResources(addedRawResources)
 		return
-	
+
 	var resourceSpaceRatio = remainingHiveSpace / addedRawResources.dot(Vector4.ONE)
 	# If there is space left in the hive for resoruces then add all given resoruces
 	if  resourceSpaceRatio > 1:
@@ -52,28 +53,6 @@ func beeDepositedResources(beeBody):
 		# and return the leftovers to the bee.
 		currentRawResources += addedRawResources * resourceSpaceRatio
 		beeBody.giveResources(addedRawResources * (1 - resourceSpaceRatio))
-
-# Update Labels
-func updateLabels():
-	updateRawResources()
-	updateRefinedResources()
-	updateTotalResources()
-
-func updateRawResources():
-	var updateText = "Nectar: %d, Water: %d, Pollen %d, Plant Resin: %d"
-	updateText = updateText % [currentRawResources[0], currentRawResources[1], currentRawResources[2], currentRawResources[3]]
-	
-	$"Main Scene/ResourceLabels/RawResources".text = updateText
-
-func updateRefinedResources():
-	var updateText = "Honey: %d, Bee Bread: %d, Propolis: %d" 
-	updateText = updateText % [currentRefinedResources[0], currentRefinedResources[1], currentRefinedResources[2]]
-	$"Main Scene/ResourceLabels/RefinedResources".text = updateText
-	
-func updateTotalResources():
-	var updateText = "Total Resources: %d/%d"
-	updateText = updateText % [getTotalStoredResources(), maxResources]
-	$"Main Scene/ResourceLabels/TotalResources".text = updateText
 
 func updateMaxResources(amountChanged):
 	if superDebug:
@@ -88,6 +67,49 @@ func updateMaxResources(amountChanged):
 func getTotalStoredResources():
 	return currentRawResources.dot(Vector4.ONE) + currentRefinedResources.dot(Vector3.ONE)
 
-# Temperature Functions
-func getCurrentTemperature(specificEntity):
-	return currentGlobalTemperature
+#endregion
+
+#region Temperature Handling
+func updateGlobalTemp():
+	currentGlobalTemperature = BaseLineTemperature
+
+func setEntitiesTemperature(specificEntity):
+	specificEntity.setTemperature(currentGlobalTemperature)
+#endregion
+
+#region Update Labels
+func updateLabels():
+	updateRawResources()
+	#updateRefinedResources()
+	#updateTotalResources()
+
+func updateRawResources():
+	#var updateText = "Nectar: %d, Water: %d, Pollen %d, Plant Resin: %d"
+	#updateText = updateText % [currentRawResources[0], currentRawResources[1], currentRawResources[2], currentRawResources[3]]
+	var updateText = "Nectar: %d, Water: %d, Pollen %d, Plant Resin: %d  "
+	updateText += "\nHoney: %d, Bee Bread: %d, Propolis: %d  \n  Total Resources: %d/%d  "
+	updateText = updateText % [currentRawResources[0], currentRawResources[1], currentRawResources[2], 
+								currentRawResources[3], currentRefinedResources[0], currentRefinedResources[1], 
+								currentRefinedResources[2], getTotalStoredResources(), maxResources]
+	$"Main Scene/ResourceLabels/RawResources".text = updateText
+
+#endregion
+
+#region Swapping Maps
+func changeMainScenes():
+	# Determine the active and inactive map by the current active scene
+	var activeMapSwap = %ActiveMap.get_children()[0]
+	var inactiveMapSwap = %InactiveMap.get_children()[0]
+	
+	# Remove the children
+	%ActiveMap.remove_child(activeMapSwap)
+	%InactiveMap.remove_child(inactiveMapSwap)
+	# Add the children
+	%ActiveMap.add_child(inactiveMapSwap)
+	%InactiveMap.add_child(activeMapSwap)
+	
+	# Swap which scene is considered active(used in interaction in other code)
+	EventHandler.toggleActiveScene()
+	
+
+#endregion

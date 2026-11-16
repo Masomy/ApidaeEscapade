@@ -10,70 +10,83 @@ script = ExtResource("1_030d5")
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1846736161]
 
 [node name="Main Scene" type="Control" parent="." unique_id=899826160]
+propagate_maximum_size = true
 layout_mode = 3
 anchors_preset = 0
-offset_right = 1999.0
-offset_bottom = 1121.0
+offset_right = 1920.0
+offset_bottom = 1080.0
 
-[node name="Active Display" type="SubViewportContainer" parent="Main Scene" unique_id=1134723537]
+[node name="VBoxContainer" type="VBoxContainer" parent="Main Scene" unique_id=1922242338]
 layout_mode = 1
-offset_right = 2000.0
-offset_bottom = 1125.0
+offset_right = 1920.0
+offset_bottom = 1124.0
+theme_override_constants/separation = 0
 
-[node name="World Map Viewport" type="SubViewport" parent="Main Scene/Active Display" unique_id=1645901901]
+[node name="Active Display" type="SubViewportContainer" parent="Main Scene/VBoxContainer" unique_id=1134723537]
+propagate_maximum_size = false
+layout_mode = 2
+
+[node name="ActiveMap" type="SubViewport" parent="Main Scene/VBoxContainer/Active Display" unique_id=1645901901]
+unique_name_in_owner = true
 handle_input_locally = false
-size = Vector2i(2000, 1125)
+size = Vector2i(1920, 820)
 render_target_update_mode = 4
 
-[node name="world_map" parent="Main Scene/Active Display/World Map Viewport" unique_id=848446297 instance=ExtResource("1_pl545")]
-startingBees = 400
+[node name="world_map" parent="Main Scene/VBoxContainer/Active Display/ActiveMap" unique_id=848446297 instance=ExtResource("1_pl545")]
+unique_name_in_owner = true
+startingBees = 5
 
-[node name="Controls Container" type="HBoxContainer" parent="Main Scene" unique_id=454902862]
+[node name="ColorRect" type="ColorRect" parent="Main Scene/VBoxContainer" unique_id=863583876]
+custom_minimum_size = Vector2(0, 260)
+propagate_maximum_size = true
+layout_mode = 2
+color = Color(0.96, 0.62399995, 0, 1)
+
+[node name="Controls Container" type="HBoxContainer" parent="Main Scene/VBoxContainer/ColorRect" unique_id=454902862]
 layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_top = -300.0
-offset_right = 300.0
-grow_vertical = 0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = 1915.0
+offset_bottom = 255.0
 size_flags_horizontal = 0
 size_flags_vertical = 8
 
-[node name="Minimap Container" type="SubViewportContainer" parent="Main Scene/Controls Container" unique_id=2000093229]
+[node name="PanelContainer" type="PanelContainer" parent="Main Scene/VBoxContainer/ColorRect/Controls Container" unique_id=1243186840]
 layout_mode = 2
 
-[node name="SubViewport" type="SubViewport" parent="Main Scene/Controls Container/Minimap Container" unique_id=312482702]
+[node name="Minimap Container" type="SubViewportContainer" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer" unique_id=2000093229]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+offset_transform_position = Vector2(5, -5)
+offset_transform_visual_only = false
+
+[node name="InactiveMap" type="SubViewport" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer/Minimap Container" unique_id=312482702]
+unique_name_in_owner = true
 handle_input_locally = false
-size = Vector2i(300, 300)
+gui_disable_input = true
+size = Vector2i(250, 250)
 render_target_update_mode = 4
 
-[node name="HiveMap" parent="Main Scene/Controls Container/Minimap Container/SubViewport" unique_id=932400036 instance=ExtResource("3_ugmu1")]
+[node name="HiveMap" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer/Minimap Container/InactiveMap" unique_id=932400036 instance=ExtResource("3_ugmu1")]
+unique_name_in_owner = true
 
-[node name="Upper Label Container" type="HBoxContainer" parent="Main Scene" unique_id=693417815]
-layout_mode = 1
-offset_right = 56.0
-offset_bottom = 26.0
-size_flags_horizontal = 0
-size_flags_vertical = 0
-
-[node name="Label" type="Label" parent="Main Scene/Upper Label Container" unique_id=1360012175]
+[node name="ChangeScenes" type="TextureButton" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer" unique_id=2048796434]
 layout_mode = 2
-text = "Testing"
 
 [node name="ResourceLabels" type="VBoxContainer" parent="Main Scene" unique_id=546606984]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -548.0
+offset_left = -398.0
 offset_bottom = 77.0
 grow_horizontal = 0
 
 [node name="RawResources" type="Label" parent="Main Scene/ResourceLabels" unique_id=640901687]
+custom_minimum_size = Vector2(398, 0)
 layout_mode = 2
+horizontal_alignment = 2
+autowrap_mode = 2
 
-[node name="RefinedResources" type="Label" parent="Main Scene/ResourceLabels" unique_id=153169468]
-layout_mode = 2
-
-[node name="TotalResources" type="Label" parent="Main Scene/ResourceLabels" unique_id=1180615641]
-layout_mode = 2
+[connection signal="pressed" from="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer/ChangeScenes" to="." method="changeMainScenes"]

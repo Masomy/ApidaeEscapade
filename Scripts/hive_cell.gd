@@ -67,7 +67,6 @@ func setState(state: int, reason=""):
 			print("Trying to update storage capacity")
 		EventHandler.hiveCellStorageChanged.emit(storageDifference)
 	
-	
 	if superDebug and stateDebug:
 		print("Updating Sprite")
 		print("Updating Temperature Timer")
@@ -78,7 +77,7 @@ func setState(state: int, reason=""):
 		$UpdateTemperatureTimer.paused = false
 	else:
 		$UpdateTemperatureTimer.paused = true
-		resetTimer()
+		resetTemperatureTimer()
 
 func updateSprite(spriteFrame, reason=""):
 	if superDebug and animationDebug:
@@ -101,16 +100,17 @@ func getNeighborCells():
 
 func getSetToGlobaltemperature():
 	EventHandler.RequestGlobalTemperature.emit(self)
-	# The game port then sets the 
-	# temperature of this Hive Cell to the global temperature
-	
-func updateTemperature(temperature):
-	currentTemperature = temperature
 
-func resetTimer():
+# Used by the game port to set the temperature
+func setTemperature(temperature):
+	currentTemperature = temperature
+	
+func updateTemperature():
+	match currentState:
+		0: getSetToGlobaltemperature()
+
+func resetTemperatureTimer():
 	$UpdateTemperatureTimer.start(UpdateTemperatureTime)
 
-
 func _on_update_temperature_timer_timeout():
-	
 	pass # Replace with function body.
