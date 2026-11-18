@@ -13,6 +13,7 @@ script = ExtResource("1_k5q3a")
 [node name="Camera2D" type="Camera2D" parent="." unique_id=587286457]
 limit_enabled = false
 script = ExtResource("7_im13u")
+isWorldMap = true
 
 [node name="ColorRect2" type="ColorRect" parent="Camera2D" unique_id=800959473]
 anchors_preset = 8
@@ -26,6 +27,7 @@ offset_right = 8000.0
 offset_bottom = 4500.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 color = Color(0.19607843, 0.5647059, 0.37254903, 1)
 metadata/_edit_use_anchors_ = true
 

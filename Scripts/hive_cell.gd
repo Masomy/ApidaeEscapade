@@ -33,6 +33,8 @@ func _process(delta):
 	pass
 
 func _on_mouse_entered():
+	print("Mouse Entered")
+	
 	if currentState == 0:
 		var nearbyThings = $TemperatureCircle.get_overlapping_areas()
 		var hasNeighborCell = false
@@ -45,6 +47,8 @@ func _on_mouse_entered():
 		updateSprite(2 if hasNeighborCell else 1, "Mouse entered empty cell")
 
 func _on_mouse_exited():
+	print("Mouse Exited")
+	
 	if currentState == 0:
 		updateSprite(0, "Mouse exited empty cell")
 
@@ -114,3 +118,4 @@ func resetTemperatureTimer():
 
 func _on_update_temperature_timer_timeout():
 	pass # Replace with function body.
+	

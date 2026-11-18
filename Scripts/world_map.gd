@@ -25,3 +25,6 @@ func spawnBees(numBees):
 		currentBee.homeHivePosition = $WorldMapHive.position
 		currentBee.beeName = "Bee %d" % beeCount
 		self.add_child(currentBee)
+
+func inactiveCameraView():
+	$Camera2D.inactiveCameraView(Vector2.ZERO, Vector2(.25, .25))

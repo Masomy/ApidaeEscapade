@@ -7,14 +7,13 @@
 [node name="GamePort" type="Node2D" unique_id=399291201]
 script = ExtResource("1_030d5")
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1846736161]
-
 [node name="Main Scene" type="Control" parent="." unique_id=899826160]
 propagate_maximum_size = true
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1920.0
 offset_bottom = 1080.0
+mouse_filter = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Main Scene" unique_id=1922242338]
 layout_mode = 1
@@ -33,13 +32,13 @@ size = Vector2i(1920, 820)
 render_target_update_mode = 4
 
 [node name="world_map" parent="Main Scene/VBoxContainer/Active Display/ActiveMap" unique_id=848446297 instance=ExtResource("1_pl545")]
-unique_name_in_owner = true
 startingBees = 5
 
 [node name="ColorRect" type="ColorRect" parent="Main Scene/VBoxContainer" unique_id=863583876]
 custom_minimum_size = Vector2(0, 260)
 propagate_maximum_size = true
 layout_mode = 2
+mouse_filter = 1
 color = Color(0.96, 0.62399995, 0, 1)
 
 [node name="Controls Container" type="HBoxContainer" parent="Main Scene/VBoxContainer/ColorRect" unique_id=454902862]
@@ -69,7 +68,6 @@ size = Vector2i(250, 250)
 render_target_update_mode = 4
 
 [node name="HiveMap" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer/Minimap Container/InactiveMap" unique_id=932400036 instance=ExtResource("3_ugmu1")]
-unique_name_in_owner = true
 
 [node name="ChangeScenes" type="TextureButton" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer" unique_id=2048796434]
 layout_mode = 2

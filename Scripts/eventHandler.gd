@@ -38,10 +38,10 @@ func setMouseMode(nextMouseMode):
 #endregion
 
 #region Active Scene Functions
-func getHiveMapActive():
+func isHiveMapActive():
 	return hiveMapActive
 	
-func getWorldMapActive():
+func isWorldMapActive():
 	return worldMapActive
 	
 func toggleActiveScene():

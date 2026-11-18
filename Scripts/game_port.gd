@@ -101,6 +101,8 @@ func changeMainScenes():
 	var activeMapSwap = %ActiveMap.get_children()[0]
 	var inactiveMapSwap = %InactiveMap.get_children()[0]
 	
+	activeMapSwap.inactiveCameraView()
+	
 	# Remove the children
 	%ActiveMap.remove_child(activeMapSwap)
 	%InactiveMap.remove_child(inactiveMapSwap)
@@ -111,5 +113,14 @@ func changeMainScenes():
 	# Swap which scene is considered active(used in interaction in other code)
 	EventHandler.toggleActiveScene()
 	
+func _unhandled_input(event: InputEvent) -> void:
+	# fix by ArdaE https://github.com/godotengine/godot/issues/17326#issuecomment-431186323
+	if event is InputEventMouse:
+		var mouseEvent = event.duplicate()
+		mouseEvent.position = get_global_transform_with_canvas().affine_inverse() * event.position
+		%ActiveMap._unhandled_input(mouseEvent)
+	else:
+		%ActiveMap._unhandled_input(event)
+
 
 #endregion

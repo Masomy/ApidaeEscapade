@@ -10,13 +10,18 @@ var selectedExpeditionMarker = 1
 func _ready():
 	addExpeditionMarker(0)
 	expeditionMarkers[0][1].setVisibility(false)
-	
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
-	if Input.is_action_just_released("left_mouse_button"):
+	pass
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not EventHandler.isWorldMapActive() or selectedExpeditionMarker == 0:
+		return
+	if event.is_action_released("left_mouse_button"):
 		if EventHandler.getMouseMode() == EventHandler.mouseModes.expedition:
-			# Add in logic to handle expedition marker selection, it must not be 0
+			print("Succesful Event")
+			
 			var mousePosition = get_global_mouse_position()
 			
 			# Ensure that the mouse position is in the viewport.
@@ -28,6 +33,8 @@ func _process(_delta: float) -> void:
 			expeditionMarkers[selectedExpeditionMarker][0] = mousePosition
 			expeditionMarkers[selectedExpeditionMarker][1].position = mousePosition
 			EventHandler.expeditionMarkerUpdated.emit(selectedExpeditionMarker, expeditionMarkers[selectedExpeditionMarker][0])
+
+
 
 func assignBeeGroup(beeGroupNumber):
 	if not expeditionMarkers.has(beeGroupNumber):

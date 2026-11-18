@@ -8,7 +8,7 @@ var activeScene: bool = false
 const NextHorizontalCell: Vector2 = Vector2(70, 0)
 const NextVerticalCell: Vector2 = Vector2(-35, 60)
 
-var cells: Array[Tile] = []
+var cells: Array = []
 const StartingCells = {
 	# Base Hive Cells
 	3: [
@@ -32,6 +32,7 @@ var cellsGenerated = 0
 func _ready():
 	makeHiveCellGrid(GridStartingPosition, GridLength, GridHeight)
 	initStartingCells()
+	inactiveCameraView()
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
@@ -63,3 +64,6 @@ func initStartingCells():
 	for type in StartingCells:
 		for cell in StartingCells[type]:
 			cells[cell].setState(type, "Starting Hive Position")
+
+func inactiveCameraView():
+	$Camera2D.inactiveCameraView(Vector2.ZERO, Vector2(.25, .25))
