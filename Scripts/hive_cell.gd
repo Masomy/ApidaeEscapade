@@ -1,97 +1,211 @@
-class_name Tile extends Area2D
+class_name HiveCell extends Area2D
 
 # Debug Variables
 const superDebug = true
 const stateDebug = true
 const animationDebug = false
 
-const ActiveCellStateThreshold = 3
-const TempStateThreshold = 2
-
 var cellName: String = ""
 
-var currentState = 0
+var currentState: CellState = CellState.Empty
 
-# Values: storageCapacity
-const stateStats = {
-	0: [0],
-	3: [50],
-	4: [0]
+enum CellState {
+	Empty,
+	Honey,
+	Brood,
+	Padding
 }
-# Current stats
+
+const BuildingStateToCellState = {
+	EventHandler.Buildings.Delete: CellState.Empty,
+	EventHandler.Buildings.None: CellState.Empty,
+	EventHandler.Buildings.Honey: CellState.Honey,
+	EventHandler.Buildings.Brood: CellState.Brood,
+	EventHandler.Buildings.Padding: CellState.Padding
+}
+
+const CellStateToBuildingState = {
+	CellState.Empty: EventHandler.Buildings.None,
+	CellState.Honey: EventHandler.Buildings.Honey,
+	CellState.Brood: EventHandler.Buildings.Brood,
+	CellState.Padding: EventHandler.Buildings.Padding
+}
+
+#region State Stats
+# Values: storageCapacity, waxAmountNeeded, isActiveCell, animationFrame
+const stateStats = {
+	CellState.Empty: [0, 1,  false, 0],
+	CellState.Honey: [50, 100, true, 1],
+	CellState.Brood: [0, 100, true, 2],
+	CellState.Padding: [50, 200, true, 4]
+}
 var currentStorageCapacity = 0
+var neededWaxAmount = 1
+var currentWaxAmount = 0
+# Used for temperature handling
+var isActiveCell = false
+#endregion
 
 var currentTemperature = 0
 const UpdateTemperatureTime = 5
+
+var mouseIsHovering = false
+var ableToBuild = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	pass
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta):
+func _process(_delta):
 	pass
-
-func _on_mouse_entered():
-	print("Mouse Entered")
 	
-	if currentState == 0:
-		var nearbyThings = $TemperatureCircle.get_overlapping_areas()
-		var hasNeighborCell = false
-		
-		for thing in nearbyThings:
-			if thing.is_in_group("HiveCell") and thing.currentState >= ActiveCellStateThreshold:
-				hasNeighborCell = true
-				break
+#region Input
+func _on_mouse_entered():
+	mouseIsHovering = true
+	
+	if EventHandler.getMouseMode() == EventHandler.MouseModes.BuildMode:
+		$buildingSprite.visible = true
+		# Check if we are able to build
+		if not isAbleToBuild():
+			if EventHandler.getSelectedBuilding() == EventHandler.Buildings.Delete and currentState==CellState.Empty:
+				$buildingSprite.visible = false
+			updateBuildingSprite(0, "Mouse entered empty cell")
+		else:
+			updateBuildingSprite(1, "Mouse entered and able to build")
 
-		updateSprite(2 if hasNeighborCell else 1, "Mouse entered empty cell")
 
 func _on_mouse_exited():
-	print("Mouse Exited")
+	$buildingSprite.visible = false
+	mouseIsHovering = false
+	ableToBuild = false
 	
-	if currentState == 0:
-		updateSprite(0, "Mouse exited empty cell")
 
-func setState(state: int, reason=""):
+func _unhandled_input(event: InputEvent) -> void:
+	# The event is a left mouse button click
+	if event is InputEventMouseButton and event.button_index == MouseButton.MOUSE_BUTTON_LEFT and event.pressed:
+		var selectedBuilding = EventHandler.getSelectedBuilding()
+		
+		# Handle Brood cell clicking
+		if selectedBuilding == EventHandler.Buildings.None and currentState==CellState.Brood:
+			# Add in functionality to pull up make bee menu
+			pass
+		
+		# Otherwise determine if able to build
+		# ableToBuild is check when the mouse enters the cell.
+		elif mouseIsHovering and ableToBuild:
+			# Ensure there is enough resources then set state
+			if EventHandler.makeBuilding(selectedBuilding):
+				# If the selected building is a delete action refund some cost
+				if selectedBuilding == EventHandler.Buildings.Delete:
+					print("Current State: ", currentState)
+					EventHandler.buildingPartialRefund(CellStateToBuildingState[currentState])
+				setState(BuildingStateToCellState[selectedBuilding])
+#endregion
+
+#region State Managing
+func setState(state: CellState, reason=""):
 	if superDebug and stateDebug:
 		print("__________________________________________")
 		print("Cell Name %s" % cellName)
 		print("Attempting State: %s -> %s" % [currentState, state])
-		print("Reason: %s" % reason)
+		if reason!="":
+			print("Reason: %s" % reason)
+		print("__________________________________________")
 	
-	currentState = state
-	
-	# Calculate the difference between the new stats and the old stats
-	# Adjust the current storage by that amount then emit that the storage
-	# capacity changed and the amount it changed by
-	var storageDifference = stateStats[currentState][0] - currentStorageCapacity
-	currentStorageCapacity += storageDifference
+	# Where the logic to control state handling goes if necessary
+	# Handle State Storage Difference
+	var storageDifference = stateStats[state][1] - stateStats[currentState][1]
 	if storageDifference != 0:
 		if superDebug and stateDebug:
 			print("Trying to update storage capacity")
 		EventHandler.hiveCellStorageChanged.emit(storageDifference)
 	
-	if superDebug and stateDebug:
-		print("Updating Sprite")
-		print("Updating Temperature Timer")
-		print("__________________________________________")
-	updateSprite(currentState)
+	# Update the state stats accordingly
+	currentState = state
+	updateStateStats(state)
 	
-	if currentState >= ActiveCellStateThreshold:
-		$UpdateTemperatureTimer.paused = false
-	else:
+	# Temperature Handling
+	if isActiveCell:
 		$UpdateTemperatureTimer.paused = true
 		resetTemperatureTimer()
+	else:
+		$UpdateTemperatureTimer.paused = false
 
-func updateSprite(spriteFrame, reason=""):
+func updateStateStats(state: CellState):
+	var currentCellStats = stateStats[state]
+	currentStorageCapacity = currentCellStats[0]
+	neededWaxAmount = currentCellStats[1]
+	currentWaxAmount = 0
+	isActiveCell = currentCellStats[2]
+	updateStateSprite(currentCellStats[3])
+
+func updateStateSprite(spriteFrame, reason=""):
 	if superDebug and animationDebug:
 		print("__________________________________________")
 		print("Cell Name %s" % cellName)
-		print("Attempting Animation: %s -> %s" % [$AnimatedSprite2D.frame, spriteFrame])
-		print("Reason: %s" % reason)
+		print("Attempting Animation: %s -> %s" % [$CellStateSprite.frame, spriteFrame])
+		if reason!="":
+			print("Reason: %s" % reason)
 		print("__________________________________________")
 	
-	$AnimatedSprite2D.set_frame(spriteFrame)
+	$CellStateSprite.set_frame(spriteFrame)
+
+
+func updateBuildingSprite(spriteFrame, reason=""):
+	if superDebug and animationDebug:
+		print("__________________________________________")
+		print("Cell Name %s" % cellName)
+		print("Attempting Animation: %s -> %s" % [$buildingSprite.frame, spriteFrame])
+		if reason!="":
+			print("Reason: %s" % reason)
+		print("__________________________________________")
+	
+	$buildingSprite.set_frame(spriteFrame)
+
+	
+func validStateChange(nextState: CellState) -> bool:
+	# A state of empty to not empty is valid
+	if currentState == CellState.Empty and nextState != currentState:
+		return true
+	# A state of not empty to empty is valid
+	if currentState != CellState.Empty and nextState == CellState.Empty:
+		return true
+	
+	# Any other change is invalid
+	return false
+	
+func isAbleToBuild() -> bool:
+	ableToBuild = false
+	
+	# Check the mouse is hovering over the cell
+	if not mouseIsHovering:
+		return ableToBuild
+	
+	# Check we are in build mode
+	if not EventHandler.getMouseMode() == EventHandler.MouseModes.BuildMode:
+		return ableToBuild
+	
+	# Check the selected building is a valid building to move to
+	var selectedBuilding = EventHandler.getSelectedBuilding()
+	if not validStateChange(BuildingStateToCellState[selectedBuilding]):
+		return ableToBuild
+	
+	# Check we have the resources
+	if not EventHandler.hasSelectedBuildingResources():
+		return ableToBuild
+	
+	# Check there is a non empty cell nearby
+	var nearbyThings = $TemperatureCircle.get_overlapping_areas()
+	for thing in nearbyThings:
+		if thing.is_in_group("HiveCell") and thing.currentState != CellState.Empty:
+			if thing != self:
+				ableToBuild = true
+				break
+	
+	return ableToBuild
+	
+#endregion
 
 func getNeighborCells():
 	var nearbyThings = $TemperatureCircle.get_overlapping_areas()
@@ -102,6 +216,7 @@ func getNeighborCells():
 			neighborCells.append(thing)
 	return neighborCells
 
+#region temperature control
 func getSetToGlobaltemperature():
 	EventHandler.RequestGlobalTemperature.emit(self)
 
@@ -119,3 +234,4 @@ func resetTemperatureTimer():
 func _on_update_temperature_timer_timeout():
 	pass # Replace with function body.
 	
+#endregion

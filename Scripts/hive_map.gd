@@ -11,14 +11,14 @@ const NextVerticalCell: Vector2 = Vector2(-35, 60)
 var cells: Array = []
 const StartingCells = {
 	# Base Hive Cells
-	3: [
+	HiveCell.CellState.Honey : [
 	686, 687, 688,
 	737, 739, 740,
 	789, 792, 793,
 	841, 842, 843, 844,
 	894,895, 896
 	], 
-	4: [
+	HiveCell.CellState.Brood: [
 		738,
 		790, 791,
 	]

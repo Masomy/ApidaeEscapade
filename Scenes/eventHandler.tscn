@@ -4,3 +4,6 @@
 
 [node name="eventHandler" type="Node" unique_id=1705825018]
 script = ExtResource("1_12e3n")
+
+[connection signal="beeDepositedResources" from="." to="." method="beeDeposited"]
+[connection signal="hiveCellStorageChanged" from="." to="." method="updateMaxResources"]

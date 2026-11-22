@@ -19,3 +19,4 @@ limit_top = -1208
 limit_right = 2856
 limit_bottom = 2168
 script = ExtResource("3_csmxh")
+maxZoomOut = 0.47

@@ -8,18 +8,13 @@
 [ext_resource type="Texture2D" uid="uid://c86srmw3p1fq5" path="res://Images/HiveCellImage/BroodCell.png" id="6_3g80f"]
 [ext_resource type="Texture2D" uid="uid://dq5o5vit1g0e6" path="res://Images/HiveCellImage/honeyCell.png" id="6_nlrdu"]
 [ext_resource type="Texture2D" uid="uid://dg08tijniyj1b" path="res://Images/HiveCellImage/CappedCell.png" id="7_pmoew"]
+[ext_resource type="Texture2D" uid="uid://cjyxqmh6v6542" path="res://Images/HiveCellImage/BlueCell.png" id="9_2rnd8"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_50wlh"]
 animations = [{
 "frames": [{
 "duration": 1.0,
 "texture": ExtResource("2_rto5k")
-}, {
-"duration": 1.0,
-"texture": ExtResource("3_co2kj")
-}, {
-"duration": 1.0,
-"texture": ExtResource("4_riayq")
 }, {
 "duration": 1.0,
 "texture": ExtResource("2_iilqe")
@@ -38,6 +33,23 @@ animations = [{
 "speed": 1.0
 }]
 
+[sub_resource type="SpriteFrames" id="SpriteFrames_b40df"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_co2kj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_riayq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_2rnd8")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
 [sub_resource type="CircleShape2D" id="CircleShape2D_to53d"]
 radius = 84.0536
 
@@ -46,8 +58,14 @@ collision_layer = 9
 collision_mask = 8
 script = ExtResource("1_u54ya")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1774881919]
+[node name="CellStateSprite" type="AnimatedSprite2D" parent="." unique_id=1774881919]
 sprite_frames = SubResource("SpriteFrames_50wlh")
+
+[node name="buildingSprite" type="AnimatedSprite2D" parent="." unique_id=1607393121]
+visible = false
+position = Vector2(1.5497208e-06, 1.1920929e-07)
+scale = Vector2(1.42, 1.4000001)
+sprite_frames = SubResource("SpriteFrames_b40df")
 
 [node name="HexagonShape" type="CollisionPolygon2D" parent="." unique_id=543843904]
 position = Vector2(0, -13)

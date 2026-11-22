@@ -2,7 +2,11 @@
 
 [ext_resource type="Script" uid="uid://165qcgi0uuug" path="res://Scripts/game_port.gd" id="1_030d5"]
 [ext_resource type="PackedScene" uid="uid://rdui3kssarkh" path="res://Scenes/world_map.tscn" id="1_pl545"]
+[ext_resource type="Texture2D" uid="uid://djt3de553rke3" path="res://Images/HiveCellImage/HoneyComb.png" id="3_beper"]
 [ext_resource type="PackedScene" uid="uid://8qikwakic7nw" path="res://Scenes/hive_map.tscn" id="3_ugmu1"]
+[ext_resource type="Texture2D" uid="uid://c86srmw3p1fq5" path="res://Images/HiveCellImage/BroodCell.png" id="4_lklqm"]
+[ext_resource type="Texture2D" uid="uid://dg08tijniyj1b" path="res://Images/HiveCellImage/CappedCell.png" id="5_u7l8q"]
+[ext_resource type="Texture2D" uid="uid://bkqmftvlanapa" path="res://Images/HiveCellImage/TrashCan.png" id="6_3yt1g"]
 
 [node name="GamePort" type="Node2D" unique_id=399291201]
 script = ExtResource("1_030d5")
@@ -18,7 +22,7 @@ mouse_filter = 1
 [node name="VBoxContainer" type="VBoxContainer" parent="Main Scene" unique_id=1922242338]
 layout_mode = 1
 offset_right = 1920.0
-offset_bottom = 1124.0
+offset_bottom = 1080.0
 theme_override_constants/separation = 0
 
 [node name="Active Display" type="SubViewportContainer" parent="Main Scene/VBoxContainer" unique_id=1134723537]
@@ -28,6 +32,7 @@ layout_mode = 2
 [node name="ActiveMap" type="SubViewport" parent="Main Scene/VBoxContainer/Active Display" unique_id=1645901901]
 unique_name_in_owner = true
 handle_input_locally = false
+physics_object_picking = true
 size = Vector2i(1920, 820)
 render_target_update_mode = 4
 
@@ -45,7 +50,7 @@ color = Color(0.96, 0.62399995, 0, 1)
 layout_mode = 1
 offset_left = 5.0
 offset_top = 5.0
-offset_right = 1915.0
+offset_right = 1635.0
 offset_bottom = 255.0
 size_flags_horizontal = 0
 size_flags_vertical = 8
@@ -72,6 +77,48 @@ render_target_update_mode = 4
 [node name="ChangeScenes" type="TextureButton" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer" unique_id=2048796434]
 layout_mode = 2
 
+[node name="PanelContainer2" type="PanelContainer" parent="Main Scene/VBoxContainer/ColorRect/Controls Container" unique_id=855225536]
+visible = false
+custom_minimum_size = Vector2(0, 250)
+layout_mode = 2
+
+[node name="ItemList" type="ItemList" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer2" unique_id=546951726]
+layout_mode = 2
+
+[node name="MainControlPanel" type="PanelContainer" parent="Main Scene/VBoxContainer/ColorRect" unique_id=1703352968]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -269.0
+offset_top = 5.0
+offset_right = -5.0
+offset_bottom = 255.0
+grow_horizontal = 0
+mouse_filter = 1
+
+[node name="BuildPanel" type="ItemList" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel" unique_id=1881480959]
+unique_name_in_owner = true
+layout_mode = 2
+allow_search = false
+max_text_lines = 2
+auto_width = true
+auto_height = true
+item_count = 4
+max_columns = 4
+same_column_width = true
+fixed_column_width = 63
+icon_mode = 0
+fixed_icon_size = Vector2i(60, 60)
+item_0/text = "Honey Comb"
+item_0/icon = ExtResource("3_beper")
+item_1/text = "Brood  Comb"
+item_1/icon = ExtResource("4_lklqm")
+item_2/text = "Padding Comb"
+item_2/icon = ExtResource("5_u7l8q")
+item_3/text = "Delete Comb"
+item_3/icon = ExtResource("6_3yt1g")
+
 [node name="ResourceLabels" type="VBoxContainer" parent="Main Scene" unique_id=546606984]
 layout_mode = 1
 anchors_preset = 1
@@ -81,10 +128,13 @@ offset_left = -398.0
 offset_bottom = 77.0
 grow_horizontal = 0
 
-[node name="RawResources" type="Label" parent="Main Scene/ResourceLabels" unique_id=640901687]
+[node name="resourceLabel" type="Label" parent="Main Scene/ResourceLabels" unique_id=640901687]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(398, 0)
 layout_mode = 2
 horizontal_alignment = 2
 autowrap_mode = 2
 
 [connection signal="pressed" from="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer/ChangeScenes" to="." method="changeMainScenes"]
+[connection signal="empty_clicked" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BuildPanel" to="." method="_on_build_panel_empty_clicked"]
+[connection signal="item_selected" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BuildPanel" to="." method="_on_build_panel_item_selected"]

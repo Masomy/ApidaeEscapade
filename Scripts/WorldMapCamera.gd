@@ -5,7 +5,7 @@ const cameraSpeed = 10
 @export var isWorldMap: bool
 
 const maxZoomIn = 4
-const maxZoomOut = 1.0 / 4.0
+@export var maxZoomOut = 1.0 / 4.0
 const zoomRate = 10
 
 var targetZoom: float = 1

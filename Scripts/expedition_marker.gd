@@ -19,7 +19,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not EventHandler.isWorldMapActive() or selectedExpeditionMarker == 0:
 		return
 	if event.is_action_released("left_mouse_button"):
-		if EventHandler.getMouseMode() == EventHandler.mouseModes.expedition:
+		if EventHandler.getMouseMode() == EventHandler.MouseModes.Expedition:
 			print("Succesful Event")
 			
 			var mousePosition = get_global_mouse_position()
