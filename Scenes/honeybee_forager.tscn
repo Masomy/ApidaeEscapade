@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://crjrhptppxwsa"]
 
-[ext_resource type="Script" uid="uid://dete0akt1qlm8" path="res://Scripts/honeyBee.gd" id="1_tk7uh"]
+[ext_resource type="Script" uid="uid://dete0akt1qlm8" path="res://Scripts/honeyBeeForager.gd" id="1_tk7uh"]
 [ext_resource type="Texture2D" uid="uid://bsku0vqevkjcp" path="res://Images/HoneyBee.png" id="2_xucqk"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_i6gea"]
@@ -12,6 +12,8 @@ height = 64.0
 [node name="honeybee_forager" type="CharacterBody2D" unique_id=1557173529 groups=["Bee"]]
 collision_mask = 6
 script = ExtResource("1_tk7uh")
+beeName = null
+homeHivePosition = null
 
 [node name="BeeBodyShape" type="CollisionShape2D" parent="." unique_id=1760472810]
 shape = SubResource("CapsuleShape2D_i6gea")

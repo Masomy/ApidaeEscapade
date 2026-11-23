@@ -1,7 +1,7 @@
-[gd_scene load_steps=5 format=3 uid="uid://bw2ppyl40h627"]
+[gd_scene format=3 uid="uid://bw2ppyl40h627"]
 
 [ext_resource type="Texture2D" uid="uid://bsku0vqevkjcp" path="res://Images/HoneyBee.png" id="1_b0lw3"]
-[ext_resource type="Script" path="res://Scripts/honeyBee.gd" id="2_usyk0"]
+[ext_resource type="Script" uid="uid://dete0akt1qlm8" path="res://Scripts/honeyBeeForager.gd" id="2_usyk0"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_i6gea"]
 radius = 12.0
