@@ -5,10 +5,12 @@ var superDebug = false
 # These are signals that need to be passed between different views.
 # Signal between the expedition marker telling the bee the marker 
 # position changed
-signal expeditionMarkerUpdated(markerNumber, markerPosition)
+signal expeditionMarkerUpdated(markerNumber: int, markerPosition: Vector2, gatheringRate: Vector4)
 # Signal between the bee and expedition marker asking for a position
 # of an expedition marker
-signal beeGroupChanged(beeGroupNumber)
+signal beeGroupChanged(beeGroupNumber: int)
+
+signal beeTransferSuccessProgram(beeStats: BeeData)
 
 # Signal between the resource node and resource node generator (and maybe bees in future)
 # that says a resource node at this position has died

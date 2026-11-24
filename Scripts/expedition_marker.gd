@@ -2,18 +2,19 @@ extends Node2D
 
 @export var expeditionIndicator: PackedScene
 
-#Key: integer that is gotten from UI, Value [position, UI element showing position]
+#Key: integer that is gotten from UI, Value [position, UI element showing position, 
+# 											 Resource Gathering Rate Percentage]
 var expeditionMarkers: Dictionary = {}
 
 var selectedExpeditionMarker = 1
 
+const DefaultResourceGatheringPercentage = Vector4(.5, .1, .3, .1)
+
 func _ready():
+	EventHandler.beeGroupChanged.connect(assignBeeGroup)
 	addExpeditionMarker(0)
 	expeditionMarkers[0][1].setVisibility(false)
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(_delta: float) -> void:
-	pass
+	
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not EventHandler.isWorldMapActive() or selectedExpeditionMarker == 0:
@@ -32,22 +33,33 @@ func _unhandled_input(event: InputEvent) -> void:
 			
 			expeditionMarkers[selectedExpeditionMarker][0] = mousePosition
 			expeditionMarkers[selectedExpeditionMarker][1].position = mousePosition
-			EventHandler.expeditionMarkerUpdated.emit(selectedExpeditionMarker, expeditionMarkers[selectedExpeditionMarker][0])
-
+			assignBeeGroup(selectedExpeditionMarker)
 
 
 func assignBeeGroup(beeGroupNumber):
 	if not expeditionMarkers.has(beeGroupNumber):
 		addExpeditionMarker(beeGroupNumber)
-		
-	EventHandler.expeditionMarkerUpdated.emit(beeGroupNumber, expeditionMarkers[beeGroupNumber][0])
+	
+	var beeGroupMarker = expeditionMarkers[beeGroupNumber]
+	EventHandler.expeditionMarkerUpdated.emit(beeGroupNumber, beeGroupMarker[0], beeGroupMarker[2])
+
 
 func addExpeditionMarker(markerNumber: int, markerPosition=Vector2.ZERO):
 	var indicator = expeditionIndicator.instantiate()
 	indicator.setLabel(str(markerNumber))
-	expeditionMarkers[markerNumber] = [markerPosition, indicator]
+	expeditionMarkers[markerNumber] = [markerPosition, indicator, DefaultResourceGatheringPercentage]
 	self.add_child(indicator)
-	
-func updateSelectedExpeditionMarker(newSelection):
-	pass
-	
+
+
+#region Gathering Rate Percentage Handling
+func updateGatheringPercentage(markerNumber: int, gatheringPercentage: Vector4):
+	if validateGatheringPercentage(gatheringPercentage):
+		expeditionMarkers[markerNumber][2] = gatheringPercentage
+		assignBeeGroup(markerNumber)
+	else:
+		print("Gathering Percentage Invalid")
+
+
+func validateGatheringPercentage(gatheringPercentage: Vector4) -> bool:
+	return gatheringPercentage.dot(Vector4.ONE) == 1
+#endregion

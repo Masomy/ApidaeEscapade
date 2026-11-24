@@ -22,7 +22,7 @@ enum BeeForagingStates {
 # State Machine
 var currentState = 0
 
-var beeStats: BeeData = BeeData.new()
+var beeStats: BeeData
 
 
 # Gathering Rate Percentage should always sum to 1,
@@ -46,7 +46,7 @@ var currentSearchRadius = 500
 var expeditionPosition: Vector2
 var resourceNodePositions: Dictionary = {}
 
-var targetDistanceThreshold: int = 125
+const targetDistanceThreshold: int = 125
 
 # Movement Necesities
 var currentRotation: float = 0
@@ -403,10 +403,11 @@ func giveResources(resourcesGiven: Vector4):
 #endregion
 
 #region Expedition changes and movement
-func updateExpedition(markerNumber, markerPosition):
+func updateExpedition(markerNumber: int, markerPosition: Vector2, gatheringPercentage: Vector4):
 	if markerNumber == beeStats.beeSelectionGroup:
 		reassignPriorities(markerPosition)
 		expeditionPosition = markerPosition
+		gatheringRatePercentage = gatheringPercentage
 		initialExpeditionTravel = true
 
 func changeExpeditionGroup(newBeeGroup):
