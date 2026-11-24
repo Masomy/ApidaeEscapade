@@ -9,8 +9,14 @@ const selectResourceNodeDebug = false
 const flowerDetectionDebug = false
 const stateDebugging = false
 
-
-
+enum BeeForagingStates {
+	DefaultState,
+	ReturnToHive,
+	ReturnToExpedition,
+	SelectRandomSearchPosition,
+	SelectBestFlowerPosition, 
+	GoIntoHive
+}
 
 
 # State Machine
@@ -46,11 +52,10 @@ var currentRotation: float = 0
 var targetRotation: float = 0
 var targetPosition: Vector2
 
-
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	targetPosition = position
-	set_state(-1, "Spawned In")
+	set_state(BeeForagingStates.SelectRandomSearchPosition, "Spawned In")
 	$FlowerDetection.scale = Vector2(beeStats.resourceNodeDetectionRadius, beeStats.resourceNodeDetectionRadius)
 	EventHandler.expeditionMarkerUpdated.connect(updateExpedition)
 	
@@ -59,17 +64,18 @@ func _process(delta):
 	#region AI handling
 	match currentState:
 		# Non 0 states set new positions
-		-1: # Go to a new random location. This is the error handling state
-			# If in expedition mode do it from the expedition position, otherwise the hive location
-			select_new_search_position(currentSearchRadius, expeditionPosition)
-		0: # Going to position
+		
+		BeeForagingStates.DefaultState: # Going to position
 			pass
-		1: # Returning to the hive
+		BeeForagingStates.ReturnToHive: # Returning to the hive
 			# This state can not be interrupted
 			targetPosition = homeHivePosition
-		2: # Selecting best flower location
+		BeeForagingStates.SelectRandomSearchPosition: # Go to a new random location.
+			# If in expedition mode do it from the expedition position, otherwise the hive location
+			select_new_search_position(currentSearchRadius, expeditionPosition)
+		BeeForagingStates.SelectBestFlowerPosition: # Selecting best flower location
 			select_resource_node_target()
-		3: # Go to assigned expedition marker
+		BeeForagingStates.ReturnToExpedition: # Go to assigned expedition marker
 			targetPosition = expeditionPosition
 			# End traveling to marker if within 50 pixels
 			
@@ -210,10 +216,10 @@ func gather_resources(offeredResources: Vector4, resourcePosition: Vector2):
 	
 	# Return to the hive and deposit resources if resources are near full
 	if rawResources.dot(Vector4.ONE) >= (beeStats.maxCropSize + beeStats.maxPollenBasket) * fullThreshold:
-		set_state(1, "Resources full")
+		set_state(BeeForagingStates.ReturnToHive, "Resources full")
 		if superDebug and gatherResourcesDebug: print("Resources Full")
 	else: # Or go foraging for flowers
-		set_state(-1, "Search for new flowers")
+		set_state(BeeForagingStates.SelectRandomSearchPosition, "Search for new flowers")
 	
 	# If the resource node has no resources it no longer exists.
 	# So update the priority list accordingly
@@ -231,7 +237,7 @@ func gather_resources(offeredResources: Vector4, resourcePosition: Vector2):
 func select_new_search_position(distance, fromLocation=position):
 	var randomVector = Vector2(randi_range(-distance, distance), randi_range(-distance, distance))
 	targetPosition = randomVector + fromLocation
-	set_state(0, "Selected new search position")
+	set_state(BeeForagingStates.DefaultState, "Selected new search position")
 	reset_no_flowers_timer()
 
 # Select which resource node to go to based on its priority
@@ -243,7 +249,7 @@ func select_resource_node_target(closest = false):
 	if resourceNodePositions.is_empty():
 		if superDebug and selectResourceNodeDebug:
 			print("Bees resource positions are empty")
-		set_state(-1, "Error: resourceNodePositionsEmpty")
+		set_state(BeeForagingStates.SelectRandomSearchPosition, "Error: resourceNodePositionsEmpty")
 		return
 	
 	if closest:
@@ -261,13 +267,13 @@ func select_resource_node_target(closest = false):
 	
 	if bestPosition != null:
 			targetPosition = bestPosition
-			set_state(0, "Selected Resource Positon: " + str(targetPosition))
+			set_state(BeeForagingStates.DefaultState, "Selected Resource Positon: " + str(targetPosition))
 	else:
 		if superDebug and selectResourceNodeDebug:
 			print("Bee did not find resource node") 
 			print("Best position: ", bestPosition)
 			print("Best value: ", bestValue)
-		set_state(-1, "Error: Could not find position in resourceNodePositions")
+		set_state(BeeForagingStates.SelectRandomSearchPosition, "Error: Could not find position in resourceNodePositions")
 
 # Collisions
 
@@ -286,7 +292,8 @@ func _on_flower_detection_area_entered(area):
 			print("____________________________________")
 		# Let the bee decide which flower to go to on detection
 		
-		set_state(2, "resource_node_entered_detector")
+		set_state(BeeForagingStates.SelectBestFlowerPosition, "resource_node_entered_detector")
+		
 #region flower priority
 func assignPriority(resourceNode):
 	if resourceNode == null:
@@ -320,7 +327,7 @@ func assignDistancePriority(resourcePosition: Vector2):
 func _on_gather_timer_timeout():
 	canGather = true
 	if not initialExpeditionTravel:
-		set_state(2, "can_gather_timeout")
+		set_state(BeeForagingStates.SelectBestFlowerPosition, "can_gather_timeout")
 
 func _on_no_flowers_timeout():
 	currentSearchRadius += 100
@@ -328,10 +335,10 @@ func _on_no_flowers_timeout():
 	# remove the resource node from the list
 	if resourceNodePositions.get(targetPosition):
 		resourceNodePositions.erase(targetPosition)
-		set_state(2, "no_flowers, forgot: "+ str(targetPosition))
+		set_state(BeeForagingStates.SelectBestFlowerPosition, "no_flowers, forgot: "+ str(targetPosition))
 		return
 	
-	set_state(2, "no_flowers_timeout")
+	set_state(BeeForagingStates.SelectBestFlowerPosition, "no_flowers_timeout")
 	
 func reset_no_flowers_timer():
 	# Set the flower timer to 2 when running. Should only be running when
@@ -375,7 +382,7 @@ func depositResourceAmount():
 	# Handle the bees state
 	reset_state()
 	# Need to integrate this with clicking
-	set_state(2, "Bee deposited resources at hive")
+	set_state(BeeForagingStates.SelectBestFlowerPosition, "Bee deposited resources at hive")
 	
 	return depositingResources
 	

@@ -12,8 +12,6 @@ height = 64.0
 [node name="honeybee_forager" type="CharacterBody2D" unique_id=1557173529 groups=["Bee"]]
 collision_mask = 6
 script = ExtResource("1_tk7uh")
-beeName = null
-homeHivePosition = null
 
 [node name="BeeBodyShape" type="CollisionShape2D" parent="." unique_id=1760472810]
 shape = SubResource("CapsuleShape2D_i6gea")
