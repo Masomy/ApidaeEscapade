@@ -11,7 +11,7 @@ const minSizeResources = 10
 
 
 # Old Age threshold, the percentage of its life lived
-const physicalDeclineThreshold = .75
+const physicalDeclineThreshold = .25
 
 
 # Stats to be assigned on generation
@@ -35,7 +35,7 @@ func _process(delta):
 	# Go down in life over time
 	currentLongevity -= 1.0 * delta
 	# Start reducing the resource production of the node when it gets to old age
-	longevityScalar = 1 + min(0, physicalDeclineThreshold - currentLongevity/startingLongevity)
+	longevityScalar = 1 + min(0, currentLongevity/startingLongevity-physicalDeclineThreshold)
 	
 	# Resource nodes acquire resources over time.
 	offeredResources += resourceGain * delta * longevityScalar

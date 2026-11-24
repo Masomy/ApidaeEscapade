@@ -1,7 +1,7 @@
 extends CharacterBody2D
 
 # Debugging Variables
-@export var beeName: String
+
 const superDebug = true
 const processDebug = false
 const gatherResourcesDebug = true
@@ -23,6 +23,7 @@ enum BeeForagingStates {
 var currentState = 0
 
 var beeStats: BeeData = BeeData.new()
+
 
 # Gathering Rate Percentage should always sum to 1,
 # Determined by bee selection group
@@ -56,11 +57,15 @@ var targetPosition: Vector2
 func _ready():
 	targetPosition = position
 	set_state(BeeForagingStates.SelectRandomSearchPosition, "Spawned In")
-	$FlowerDetection.scale = Vector2(beeStats.resourceNodeDetectionRadius, beeStats.resourceNodeDetectionRadius)
+	$FlowerDetection.scale = Vector2(beeStats.getResourceDetectionRadius(), beeStats.getResourceDetectionRadius())
 	EventHandler.expeditionMarkerUpdated.connect(updateExpedition)
 	
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
+	beeStats.reduceLongevity(delta) # Reduce the longevity by 1 every second
+	if beeStats.currentLongevity <= 0:
+		deathEffects()
+	
 	#region AI handling
 	match currentState:
 		# Non 0 states set new positions
@@ -98,7 +103,7 @@ func _process(delta):
 		print("Current Position: ", position)
 		print("Target Rotation: ", targetRotation)
 		print("Current Rotation: ", currentRotation)
-		print("Turn Radius: ", beeStats.turnRadius* delta)
+		print("Turn Radius: ", beeStats.getTurnRadius()* delta)
 		print("__________________________________________")
 	#end region
 
@@ -112,18 +117,18 @@ func updateMovement(delta):
 	var rotationDifference = wrapf(targetRotation - currentRotation, -PI, PI)
 	
 	# If the bee is within the turn radius of the target rotation snap to it.
-	if(abs(rotationDifference) < beeStats.turnRadius * delta):
+	if(abs(rotationDifference) < beeStats.getTurnRadius() * delta):
 		currentRotation = targetRotation
 	# If the bee's rotation is less than the target
 	elif(rotationDifference < 0):
-		currentRotation -= beeStats.turnRadius * delta
+		currentRotation -= beeStats.getTurnRadius() * delta
 	# If the bee's rotation is more than the target
 	elif(rotationDifference > 0):
-		currentRotation += beeStats.turnRadius * delta
+		currentRotation += beeStats.getTurnRadius() * delta
 	
 	# Handle moving the bee in the direction it's pointing.
 	var movement = Vector2.from_angle(currentRotation).normalized()
-	velocity = movement * beeStats.movementSpeed
+	velocity = movement * beeStats.getMovementSpeed()
 
 	# Set the direction of the bee sprite to the direction its moving
 	# Set the position by how much the bee is moving.
@@ -142,12 +147,12 @@ func gather_resources(offeredResources: Vector4, resourcePosition: Vector2):
 	if resourceNodePositions.has(resourcePosition):
 		resourceNodePositions[resourcePosition] -= assignResourcePriority(offeredResources)
 	
-	var resourcesToBeGathered = gatheringRatePercentage * beeStats.gatheringRateScalar
+	var resourcesToBeGathered = gatheringRatePercentage * beeStats.getGatheringRateScalar()
 	var rawResources = beeStats.rawResources
 	
 	if superDebug and gatherResourcesDebug:
 		print("____________________________________")
-		print("Bee: ", beeName)
+		print("Bee: ", beeStats.beeName)
 		print("Gathering attempt")
 		print("Offered Resources(Nectar, Water, Pollen, Plant Resin)\n\t\t\t", offeredResources)
 		print("Current Resources(Nectar, Water, Pollen, Plant Resin)\n\t\t\t", rawResources)
@@ -159,10 +164,10 @@ func gather_resources(offeredResources: Vector4, resourcePosition: Vector2):
 	
 	# Figure out the remaining capacities and amounts to be gathered
 	# Crop capacities
-	var remainingCropSpace = beeStats.maxCropSize - (rawResources[0] + rawResources[1])
+	var remainingCropSpace = beeStats.getMaxCropSize() - (rawResources[0] + rawResources[1])
 	var cropToBeGathered = resourcesToBeGathered[0] + resourcesToBeGathered[1]
 	# Basket capacities
-	var remainingBasketSpace = beeStats.maxPollenBasket - (rawResources[2] + rawResources[3])
+	var remainingBasketSpace = beeStats.getMaxPollenBasket() - (rawResources[2] + rawResources[3])
 	var basketToBeGathered = resourcesToBeGathered[2] + resourcesToBeGathered[3]
 	
 	if superDebug and gatherResourcesDebug:
@@ -172,7 +177,7 @@ func gather_resources(offeredResources: Vector4, resourcePosition: Vector2):
 	# Handle crop resources
 	if(remainingCropSpace < cropToBeGathered): 
 		# Reduce the amount of crop resources being gathered to fit the amount of space left.
-		var cropScalar = remainingCropSpace / beeStats.maxCropSize
+		var cropScalar = remainingCropSpace / beeStats.getMaxCropSize()
 		resourcesToBeGathered[0] *= cropScalar
 		resourcesToBeGathered[1] *= cropScalar
 			
@@ -185,7 +190,7 @@ func gather_resources(offeredResources: Vector4, resourcePosition: Vector2):
 	# Handle Basket resources
 	if(remainingBasketSpace < basketToBeGathered): 
 		# Reduce the amount of basket resources being gathered to fit the amount of space left.
-		var basketScalar = remainingCropSpace / beeStats.maxCropSize
+		var basketScalar = remainingCropSpace / beeStats.getMaxPollenBasket()
 		resourcesToBeGathered[2] *= basketScalar
 		resourcesToBeGathered[3] *= basketScalar
 	
@@ -203,8 +208,8 @@ func gather_resources(offeredResources: Vector4, resourcePosition: Vector2):
 	beeStats.rawResources = rawResources
 	
 	if superDebug and gatherResourcesDebug:
-		print("Current Crop: ", rawResources[0] + rawResources[1], "/", beeStats.maxCropSize)
-		print("Current Basket", rawResources[2] + rawResources[3], "/", beeStats.maxPollenBasket)
+		print("Current Crop: ", rawResources[0] + rawResources[1], "/", beeStats.getMaxCropSize())
+		print("Current Basket", rawResources[2] + rawResources[3], "/", beeStats.getMaxPollenBasket())
 		print("Resources returned(N, W, Po, PR) ", offeredResources)
 		print("____________________________________")
 		
@@ -215,7 +220,7 @@ func gather_resources(offeredResources: Vector4, resourcePosition: Vector2):
 	currentSearchRadius = beeStats.startingSearchRadius
 	
 	# Return to the hive and deposit resources if resources are near full
-	if rawResources.dot(Vector4.ONE) >= (beeStats.maxCropSize + beeStats.maxPollenBasket) * fullThreshold:
+	if rawResources.dot(Vector4.ONE) >= (beeStats.getMaxCropSize() + beeStats.getMaxPollenBasket()) * fullThreshold:
 		set_state(BeeForagingStates.ReturnToHive, "Resources full")
 		if superDebug and gatherResourcesDebug: print("Resources Full")
 	else: # Or go foraging for flowers
@@ -232,7 +237,8 @@ func gather_resources(offeredResources: Vector4, resourcePosition: Vector2):
 		resourceNodePositions[resourcePosition] += assignResourcePriority(offeredResources)
 	
 	return offeredResources
-	
+
+#region Selecting New Position
 # Selects a new potential flower location.
 func select_new_search_position(distance, fromLocation=position):
 	var randomVector = Vector2(randi_range(-distance, distance), randi_range(-distance, distance))
@@ -282,7 +288,7 @@ func _on_flower_detection_area_entered(area):
 	if area.is_in_group("ResourceNode"):
 		if superDebug and flowerDetectionDebug:
 			print("____________________________________")
-			print("Bee: ", beeName)
+			print("Bee: ", beeStats.beeName)
 			print("Resources Detected")
 			print("Resource Location: ", area.position)
 		resourceNodePositions[area.position] = assignPriority(area)
@@ -293,6 +299,7 @@ func _on_flower_detection_area_entered(area):
 		# Let the bee decide which flower to go to on detection
 		
 		set_state(BeeForagingStates.SelectBestFlowerPosition, "resource_node_entered_detector")
+#endregion
 		
 #region flower priority
 func assignPriority(resourceNode):
@@ -306,7 +313,7 @@ func assignPriority(resourceNode):
 func assignResourcePriority(resources: Vector4):
 	# Assign resource priority based on the number of gathers 
 	# it would take to clear out the node
-	var resourcePriority = resources.dot(Vector4.ONE) / beeStats.gatheringRateScalar
+	var resourcePriority = resources.dot(Vector4.ONE) / beeStats.getGatheringRateScalar()
 	# Change the resource value to be scaled between 0 and 10
 	resourcePriority = clamp(remap(resourcePriority, 0, 20, 0, 10), 0, 10)
 	return resourcePriority
@@ -318,7 +325,7 @@ func assignDistancePriority(resourcePosition: Vector2):
 	# 20 Seconds is the farthest to travel for resources, 20 distance = 0 priority
 	# 0 Seconds is the best, 0 distance = 5 priority
 	var maxTravelDistance = 20
-	var travelSeconds = (resourcePosition-expeditionPosition).length() / beeStats.movementSpeed
+	var travelSeconds = (resourcePosition-expeditionPosition).length() / beeStats.getMovementSpeed()
 	var travelPriority = maxTravelDistance - travelSeconds
 	travelPriority = clamp(remap(travelPriority, 0, 20, 0, 5), 0, 5)
 	return travelPriority
@@ -349,7 +356,7 @@ func reset_no_flowers_timer():
 func set_state(state: int, reason=""):
 	if superDebug and stateDebugging:
 		print("____________________________________")
-		print("Bee: ", beeName)
+		print("Bee: ", beeStats.beeName)
 		print("Attempting State: ", state)
 		if !reason=="":
 			print("Reason: ", reason)
@@ -371,6 +378,9 @@ func reset_state(reason=""):
 	currentState=0
 	if superDebug and stateDebugging and reason != "":
 		print("Reset State Reason: ", reason)
+
+func deathEffects():
+	queue_free()
 
 #region Handling Hive Resource Interaction
 ## The bee determines what resources it wants to deposit at a hive and returns them

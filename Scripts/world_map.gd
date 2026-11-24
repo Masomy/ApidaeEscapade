@@ -22,8 +22,8 @@ func spawnBees(numBees):
 	for x in range(numBees):
 		var currentBee = honeyBee.instantiate()
 		beeCount += 1
-		currentBee.homeHivePosition = $WorldMapHive.position
-		currentBee.beeName = "Bee %d" % beeCount
+		currentBee.beeStats.homeHivePosition = $WorldMapHive.position
+		currentBee.beeStats.beeName = "Bee %d" % beeCount
 		self.add_child(currentBee)
 
 func inactiveCameraView():
