@@ -16,7 +16,7 @@ var currentGlobalTemperature = BaseLineTemperature
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
-	EventHandler.beeTransferSuccessProgram.connect()
+	pass
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
@@ -28,7 +28,7 @@ func updateGlobalTemp():
 
 func setEntitiesTemperature(specificEntity):
 	specificEntity.setTemperature(currentGlobalTemperature)
-#endregion
+#endregion 
 
 
 func updateLabels():

@@ -55,9 +55,11 @@ func addExpeditionMarker(markerNumber: int, markerPosition=Vector2.ZERO):
 func updateGatheringPercentage(markerNumber: int, gatheringPercentage: Vector4):
 	if validateGatheringPercentage(gatheringPercentage):
 		expeditionMarkers[markerNumber][2] = gatheringPercentage
-		assignBeeGroup(markerNumber)
 	else:
-		print("Gathering Percentage Invalid")
+		print("Gathering Percentage Invalid, scaling to appropriate percentage")
+		expeditionMarkers[markerNumber][2] = gatheringPercentage.normalized()
+	
+	assignBeeGroup(markerNumber)
 
 
 func validateGatheringPercentage(gatheringPercentage: Vector4) -> bool:
