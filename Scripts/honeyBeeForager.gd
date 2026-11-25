@@ -1,10 +1,11 @@
 extends CharacterBody2D
+class_name Forager
 
 # Debugging Variables
 
 const superDebug = true
 const processDebug = false
-const gatherResourcesDebug = true
+const gatherResourcesDebug = false
 const selectResourceNodeDebug = false
 const flowerDetectionDebug = false
 const stateDebugging = false
@@ -22,8 +23,7 @@ enum BeeForagingStates {
 # State Machine
 var currentState = 0
 
-var beeStats: BeeData
-
+var beeStats: BeeData = BeeData.new()
 
 # Gathering Rate Percentage should always sum to 1,
 # Determined by bee selection group
@@ -75,6 +75,8 @@ func _process(delta):
 		BeeForagingStates.ReturnToHive: # Returning to the hive
 			# This state can not be interrupted
 			targetPosition = homeHivePosition
+		BeeForagingStates.GoIntoHive:
+			targetPosition = homeHivePosition
 		BeeForagingStates.SelectRandomSearchPosition: # Go to a new random location.
 			# If in expedition mode do it from the expedition position, otherwise the hive location
 			select_new_search_position(currentSearchRadius, expeditionPosition)
@@ -112,8 +114,6 @@ func updateMovement(delta):
 	targetRotation = (targetPosition - position).angle()
 	currentRotation = wrapf(currentRotation, -PI, PI)
 	
-	# Bug, the bees get stuck going one direction because the angle keeps
-	# oscilating between extremes, need to clamp it somehow.
 	var rotationDifference = wrapf(targetRotation - currentRotation, -PI, PI)
 	
 	# If the bee is within the turn radius of the target rotation snap to it.
@@ -362,12 +362,12 @@ func set_state(state: int, reason=""):
 			print("Reason: ", reason)
 	
 	# The bee is returning to the hive and can not switch state
-	if currentState != 1:	
+	if currentState != BeeForagingStates.ReturnToHive and currentState != BeeForagingStates.GoIntoHive:	
 		currentState = state
 		if superDebug and stateDebugging:
 			print("Success")
 	elif superDebug and stateDebugging:
-		print("Failure: Returning to Hive")
+		print("Failure: Returning to Hive or going into hive")
 			
 	if superDebug and stateDebugging:
 		print("Current State: %d" % currentState)
@@ -381,6 +381,14 @@ func reset_state(reason=""):
 
 func deathEffects():
 	queue_free()
+	
+func beeGoesIntoTheHive():
+	EventHandler.beeDeposited(self)
+	print("Final Bee Gives")
+	queue_free()
+
+func getStats():
+	return beeStats
 
 #region Handling Hive Resource Interaction
 ## The bee determines what resources it wants to deposit at a hive and returns them

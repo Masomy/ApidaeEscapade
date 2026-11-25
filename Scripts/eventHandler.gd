@@ -10,7 +10,9 @@ signal expeditionMarkerUpdated(markerNumber: int, markerPosition: Vector2, gathe
 # of an expedition marker
 signal beeGroupChanged(beeGroupNumber: int)
 
-signal beeTransferSuccessProgram(beeStats: BeeData)
+# Both of these signals are used to make bees in their respective worlds.
+signal beeGoesToNurse(beeStats: BeeData)
+signal beeGoesToForage(beeStats: BeeData)
 
 # Signal between the resource node and resource node generator (and maybe bees in future)
 # that says a resource node at this position has died
@@ -60,6 +62,10 @@ var maxResources = 100
 var currentRawResources = StartingRawResources
 var currentRefinedResources = StartingRefinedResources
 #endregion
+
+# Temperature variables and controls
+const BaseLineTemperature = 24
+var currentGlobalTemperature = BaseLineTemperature
 
 
 #region Mouse Mode Functions
@@ -183,6 +189,14 @@ func buildingPartialRefund(refundedBuilding: Buildings):
 #endregion
 
 #endregion
+
+#region Temperature Handling
+func updateGlobalTemp():
+	currentGlobalTemperature = BaseLineTemperature
+
+func setEntitiesTemperature(specificEntity):
+	specificEntity.setTemperature(currentGlobalTemperature)
+#endregion 
 
 # Called when the node enters the scene tree for the first time.
 func _ready():

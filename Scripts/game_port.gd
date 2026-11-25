@@ -10,25 +10,22 @@ const BuildPanelIndexToBuildingState = {
 	3: EventHandler.Buildings.Delete,
 }
 
-# Temperature variables and controls
-const BaseLineTemperature = 24
-var currentGlobalTemperature = BaseLineTemperature
 
-# Called when the node enters the scene tree for the first time.
+# Bee types
+const beeForager: PackedScene = preload("res://Scenes/honeybee_forager.tscn")
+const beeNurse: PackedScene = preload("res://Scenes/honeybee_nurse.tscn")
+
+func _init() -> void:
+	EventHandler.beeGoesToNurse.connect(buildBeeInHive)
+	EventHandler.beeGoesToForage.connect(buildBeeInWorld)
+
 func _ready():
-	pass
+	buildBeeInHive(null)
+		
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta):
+func _process(_delta):
 	updateLabels()
-
-#region Temperature Handling
-func updateGlobalTemp():
-	currentGlobalTemperature = BaseLineTemperature
-
-func setEntitiesTemperature(specificEntity):
-	specificEntity.setTemperature(currentGlobalTemperature)
-#endregion 
 
 
 func updateLabels():
@@ -67,9 +64,38 @@ func _on_build_panel_item_selected(index: int) -> void:
 	EventHandler.setMouseMode(EventHandler.MouseModes.BuildMode)
 
 
-func _on_build_panel_empty_clicked(at_position: Vector2, mouse_button_index: int) -> void:
+func _on_build_panel_empty_clicked(_at_position: Vector2, _mouse_button_index: int) -> void:
 	print("Build Panel Empty Space Clicked: Deselecting Items")
 	%BuildPanel.deselect_all()
 	EventHandler.setSelectedBuilding(EventHandler.Buildings.None)
 	EventHandler.setMouseMode(EventHandler.MouseModes.Expedition)
+
+
+func buildBeeInHive(beeStats: BeeData):
+	var newBee = beeNurse.instantiate()
+	if beeStats != null:
+		newBee.beeStats = beeStats
 	
+	var properMap
+	# If the world map is active then the hive map is the inactive map
+	if EventHandler.isWorldMapActive(): 
+		properMap = %InactiveMap.get_children()[0] 
+	else:
+		properMap = %ActiveMap.get_children()[0]
+	
+	properMap.add_child(newBee)
+
+
+func buildBeeInWorld(beeStats: BeeData):
+	var newBee = beeForager.instantiate()
+	if beeStats != null:
+		newBee.beeStats = beeStats
+	
+	var properMap
+	# If the world map is active then the world map is the active map
+	if EventHandler.isWorldMapActive(): 
+		properMap = %ActiveMap.get_children()[0]
+	else:
+		properMap = %InactiveMap.get_children()[0] 
+	
+	properMap.add_child(newBee)

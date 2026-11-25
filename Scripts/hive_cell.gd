@@ -1,7 +1,7 @@
 class_name HiveCell extends Area2D
 
 # Debug Variables
-const superDebug = true
+const superDebug = false
 const stateDebug = true
 const animationDebug = false
 
@@ -9,6 +9,7 @@ var cellName: String = ""
 
 var currentState: CellState = CellState.Empty
 
+#region Cell States
 enum CellState {
 	Empty,
 	Honey,
@@ -30,6 +31,7 @@ const CellStateToBuildingState = {
 	CellState.Brood: EventHandler.Buildings.Brood,
 	CellState.Padding: EventHandler.Buildings.Padding
 }
+#endregion
 
 #region State Stats
 # Values: storageCapacity, waxAmountNeeded, isActiveCell, animationFrame
@@ -208,7 +210,9 @@ func isAbleToBuild() -> bool:
 #endregion
 
 func getNeighborCells():
+	$TemperatureCircle/TempCircleCollision.disabled = false
 	var nearbyThings = $TemperatureCircle.get_overlapping_areas()
+	$TemperatureCircle/TempCircleCollision.disabled = true
 
 	var neighborCells = []
 	for thing in nearbyThings:

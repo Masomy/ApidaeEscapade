@@ -9,7 +9,7 @@ height = 64.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pcb5m"]
 
-[node name="honeybee_worker" type="CharacterBody2D" unique_id=1703599514 groups=["Bee"]]
+[node name="honeybee_nurse" type="CharacterBody2D" unique_id=1703599514 groups=["Bee"]]
 collision_mask = 6
 script = ExtResource("1_0mgoj")
 

@@ -7,4 +7,8 @@ func _ready():
 # Collisions
 func _on_body_entered(body):
 	if body.is_in_group("Bee"):
-		EventHandler.beeDepositedResources.emit(body)
+		if body.currentState == Forager.BeeForagingStates.GoIntoHive:
+			EventHandler.beeGoesToNurse.emit(body.beeStats)
+			body.beeGoesIntoTheHive()
+		else: 
+			EventHandler.beeDepositedResources.emit(body)
