@@ -49,11 +49,13 @@ func getResourceDetectionRadius():
 var rawResources: Vector4 = Vector4.ZERO
 #endregion
 
+var startingSearchRadius = 500
+
+func getStartingSearchRadius():
+	return startingSearchRadius
 
 #region Foraging Specifics
 @export var homeHivePosition: Vector2 = Vector2.ZERO
-
-var startingSearchRadius = 500
 
 # Selection Group 0 is the standard forage selection group set to the hive
 # All other selection groups are away from the hive
@@ -61,10 +63,15 @@ var beeSelectionGroup: int = 1
 #endregion
 
 #region Nursing Specifics
+var maxTaskPoints: float = 50 # Maximum number of task points held
+var taskPointGain: float = 10 # Number of task points gained per second
 
+func getMaxTaskPoints():
+	return maxTaskPoints * longevityScalar
+	
+func getTaskPointGain():
+	return taskPointGain * longevityScalar
 #endregion
-
-# Different Positions
 
 
 ## Reduces the bees current longevity by the given amount

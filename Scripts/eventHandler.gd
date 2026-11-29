@@ -50,9 +50,9 @@ var worldMapActive: bool = true
 
 #region Resource Variables
 # Nectar, Water, Pollen, Plant Resin
-const StartingRawResources: Vector4 = Vector4(50, 25, 50, 25)
+const StartingRawResources: Vector4 = Vector4.INF #Vector4(50, 25, 50, 25)
 # Honey, Bee Bread, Propolis
-const StartingRefinedResources: Vector3 = Vector3(50, 20, 10)
+const StartingRefinedResources: Vector3 = Vector3.INF #Vector3(50, 20, 10)
 
 const StartingBees = 5
 const MaxBees = 200

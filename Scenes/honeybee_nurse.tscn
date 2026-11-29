@@ -10,7 +10,7 @@ height = 64.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_pcb5m"]
 
 [node name="honeybee_nurse" type="CharacterBody2D" unique_id=1703599514 groups=["Bee"]]
-collision_mask = 6
+collision_mask = 20
 script = ExtResource("1_0mgoj")
 
 [node name="BeeBodyShape" type="CollisionShape2D" parent="." unique_id=1897636817]
@@ -22,10 +22,15 @@ texture = ExtResource("1_sle8g")
 
 [node name="TaskDetection" type="Area2D" parent="." unique_id=130146656]
 collision_layer = 0
-collision_mask = 6
+collision_mask = 16
 
-[node name="FlowerDetection" type="CollisionShape2D" parent="TaskDetection" unique_id=347492392]
+[node name="DetectionShape" type="CollisionShape2D" parent="TaskDetection" unique_id=347492392]
 shape = SubResource("CircleShape2D_pcb5m")
 debug_color = Color(0, 0.6, 0.701961, 0.419608)
 
-[connection signal="area_entered" from="TaskDetection" to="." method="_on_flower_detection_area_entered"]
+[node name="NoTaskFound" type="Timer" parent="." unique_id=1209254007]
+wait_time = 2.0
+autostart = true
+
+[connection signal="area_entered" from="TaskDetection" to="." method="_on_task_detection_area_entered"]
+[connection signal="timeout" from="NoTaskFound" to="." method="_on_no_task_found_timeout"]

@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://dr37f3dfa1w2a"]
+
+[ext_resource type="Script" uid="uid://bduixda618lwf" path="res://Scripts/nurse_task.gd" id="1_ojk5t"]
+[ext_resource type="Texture2D" uid="uid://j7pawnkamwa1" path="res://icon.svg" id="2_aycqo"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_b40df"]
+radius = 2.7999997
+
+[node name="NurseTask" type="Area2D" unique_id=1167793064 groups=["NurseTask"]]
+collision_layer = 16
+script = ExtResource("1_ojk5t")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=256888974]
+scale = Vector2(10, 10)
+shape = SubResource("CircleShape2D_b40df")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1372254656]
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("2_aycqo")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

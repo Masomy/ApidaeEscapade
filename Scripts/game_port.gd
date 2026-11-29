@@ -59,13 +59,13 @@ func changeMainScenes():
 
 
 func _on_build_panel_item_selected(index: int) -> void:
-	print("Panel Item Selected: ", index)
+	#print("Panel Item Selected: ", index)
 	EventHandler.setSelectedBuilding(BuildPanelIndexToBuildingState[index])
 	EventHandler.setMouseMode(EventHandler.MouseModes.BuildMode)
 
 
 func _on_build_panel_empty_clicked(_at_position: Vector2, _mouse_button_index: int) -> void:
-	print("Build Panel Empty Space Clicked: Deselecting Items")
+	#print("Build Panel Empty Space Clicked: Deselecting Items")
 	%BuildPanel.deselect_all()
 	EventHandler.setSelectedBuilding(EventHandler.Buildings.None)
 	EventHandler.setMouseMode(EventHandler.MouseModes.Expedition)

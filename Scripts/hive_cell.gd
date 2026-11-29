@@ -8,6 +8,9 @@ const animationDebug = false
 var cellName: String = ""
 
 var currentState: CellState = CellState.Empty
+var upcomingState = null
+
+signal stateChanged(cellPosition, activated)
 
 #region Cell States
 enum CellState {
@@ -42,17 +45,21 @@ const stateStats = {
 	CellState.Padding: [50, 200, true, 4]
 }
 var currentStorageCapacity = 0
-var neededWaxAmount = 1
-var currentWaxAmount = 0
 # Used for temperature handling
 var isActiveCell = false
 #endregion
+
+const CellTask: PackedScene = preload("res://Scenes/nurseTask.tscn")
+var currentCellTask: Node
+
 
 var currentTemperature = 0
 const UpdateTemperatureTime = 5
 
 var mouseIsHovering = false
 var ableToBuild = false
+var buildingSpriteIsVisible = false
+var visibleBuildingSpriteFrame = 3
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
@@ -61,7 +68,7 @@ func _ready():
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta):
 	pass
-	
+
 #region Input
 func _on_mouse_entered():
 	mouseIsHovering = true
@@ -78,7 +85,9 @@ func _on_mouse_entered():
 
 
 func _on_mouse_exited():
-	$buildingSprite.visible = false
+	$buildingSprite.visible = buildingSpriteIsVisible
+	if buildingSpriteIsVisible:
+		updateBuildingSprite(visibleBuildingSpriteFrame)
 	mouseIsHovering = false
 	ableToBuild = false
 	
@@ -100,10 +109,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			if EventHandler.makeBuilding(selectedBuilding):
 				# If the selected building is a delete action refund some cost
 				if selectedBuilding == EventHandler.Buildings.Delete:
-					print("Current State: ", currentState)
+					#print("Current State: ", currentState)
 					EventHandler.buildingPartialRefund(CellStateToBuildingState[currentState])
-				setState(BuildingStateToCellState[selectedBuilding])
+				requestStateChange(BuildingStateToCellState[selectedBuilding])
 #endregion
+
 
 #region State Managing
 func setState(state: CellState, reason=""):
@@ -126,6 +136,7 @@ func setState(state: CellState, reason=""):
 	# Update the state stats accordingly
 	currentState = state
 	updateStateStats(state)
+	stateChanged.emit(position, currentState != CellState.Empty)
 	
 	# Temperature Handling
 	if isActiveCell:
@@ -134,13 +145,40 @@ func setState(state: CellState, reason=""):
 	else:
 		$UpdateTemperatureTimer.paused = false
 
+## The state requested should already go through a validation step before this
+func requestStateChange(state: CellState):
+	if superDebug and stateDebug:
+		print("State Change Requested!")
+	currentCellTask = CellTask.instantiate()
+	currentCellTask.taskHasFinished.connect(currentTaskFinished)
+	
+	currentCellTask.setTaskType(NurseTask.TaskTypes.BuildCell)
+	currentCellTask.setTaskCompletionPoints(stateStats[state][1])
+	if superDebug and stateDebug:
+		print("Cell Completion Points: ", currentCellTask.completionTaskPoints)
+	upcomingState = state
+	
+	add_child(currentCellTask)
+	if superDebug and stateDebug:
+		print("Upcoming State: ", CellState.Empty)
+	var buildingFrame = 0 if upcomingState == CellState.Empty else 2
+	updateBuildingSprite(buildingFrame, "The cell has a building task", true)
+
+
+func currentTaskFinished(taskType: NurseTask.TaskTypes):
+	match taskType:
+		NurseTask.TaskTypes.BuildCell:
+			setState(upcomingState, "Build Task Finished")
+			buildingSpriteIsVisible = false
+			$buildingSprite.visible = false
+
+
 func updateStateStats(state: CellState):
 	var currentCellStats = stateStats[state]
 	currentStorageCapacity = currentCellStats[0]
-	neededWaxAmount = currentCellStats[1]
-	currentWaxAmount = 0
 	isActiveCell = currentCellStats[2]
 	updateStateSprite(currentCellStats[3])
+
 
 func updateStateSprite(spriteFrame, reason=""):
 	if superDebug and animationDebug:
@@ -154,7 +192,7 @@ func updateStateSprite(spriteFrame, reason=""):
 	$CellStateSprite.set_frame(spriteFrame)
 
 
-func updateBuildingSprite(spriteFrame, reason=""):
+func updateBuildingSprite(spriteFrame, reason="", buildingSpriteVisibility=false):
 	if superDebug and animationDebug:
 		print("__________________________________________")
 		print("Cell Name %s" % cellName)
@@ -163,6 +201,10 @@ func updateBuildingSprite(spriteFrame, reason=""):
 			print("Reason: %s" % reason)
 		print("__________________________________________")
 	
+	if buildingSpriteVisibility:
+		buildingSpriteIsVisible = true
+		$buildingSprite.visible = true
+		visibleBuildingSpriteFrame = spriteFrame
 	$buildingSprite.set_frame(spriteFrame)
 
 	
@@ -176,6 +218,7 @@ func validStateChange(nextState: CellState) -> bool:
 	
 	# Any other change is invalid
 	return false
+
 	
 func isAbleToBuild() -> bool:
 	ableToBuild = false

@@ -39,7 +39,7 @@ var canGather = true
 # is going to an expedition point. Will be controlled by a UI in the future.
 var initialExpeditionTravel = false
 
-var currentSearchRadius = 500
+var currentSearchRadius = beeStats.getStartingSearchRadius()
 
 # Different Positions
 @export var homeHivePosition: Vector2
@@ -340,7 +340,7 @@ func _on_no_flowers_timeout():
 	currentSearchRadius += 100
 	# If there are no resources found at the current target position
 	# remove the resource node from the list
-	if resourceNodePositions.get(targetPosition):
+	if resourceNodePositions.get(targetPosition) != null:
 		resourceNodePositions.erase(targetPosition)
 		set_state(BeeForagingStates.SelectBestFlowerPosition, "no_flowers, forgot: "+ str(targetPosition))
 		return
