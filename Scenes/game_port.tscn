@@ -90,24 +90,28 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -269.0
+offset_left = -320.0
 offset_top = 5.0
 offset_right = -5.0
 offset_bottom = 255.0
 grow_horizontal = 0
 mouse_filter = 1
 
-[node name="BuildPanel" type="ItemList" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel" unique_id=1881480959]
+[node name="HBoxContainer" type="HBoxContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel" unique_id=338991588]
+layout_mode = 2
+alignment = 1
+
+[node name="BuildPanel" type="ItemList" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/HBoxContainer" unique_id=1881480959]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+offset_transform_position = Vector2(5, 5)
 allow_search = false
 max_text_lines = 2
-auto_width = true
 auto_height = true
 item_count = 4
 max_columns = 4
 same_column_width = true
-fixed_column_width = 63
 icon_mode = 0
 fixed_icon_size = Vector2i(60, 60)
 item_0/text = "Honey Comb"
@@ -118,6 +122,90 @@ item_2/text = "Padding Comb"
 item_2/icon = ExtResource("5_u7l8q")
 item_3/text = "Delete Comb"
 item_3/icon = ExtResource("6_3yt1g")
+
+[node name="MakeBeePanel" type="VBoxContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel" unique_id=1097441201]
+layout_mode = 2
+offset_transform_position = Vector2(5, 5)
+offset_transform_visual_only = false
+
+[node name="BeeResourceCostLabel" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel" unique_id=221528831]
+layout_mode = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(5, 0)
+text = "Cost: 
+Honey: ___ Beebread: ___ Propolis: ___"
+
+[node name="MarginContainer" type="MarginContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel" unique_id=319630110]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_right = 5
+
+[node name="GridContainer" type="GridContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer" unique_id=1317538380]
+layout_mode = 2
+columns = 4
+
+[node name="Jelly1Label" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=949422842]
+layout_mode = 2
+text = "Dandelion 
+Jelly"
+
+[node name="Jelly1Input" type="LineEdit" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=447082103]
+layout_mode = 2
+placeholder_text = "00"
+max_length = 2
+emoji_menu_enabled = false
+
+[node name="Jelly2Label2" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=1721721556]
+layout_mode = 2
+text = "Lavender
+Jelly"
+
+[node name="Jelly2Input2" type="LineEdit" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=1176479125]
+layout_mode = 2
+placeholder_text = "00"
+max_length = 2
+emoji_menu_enabled = false
+
+[node name="Jelly3Label" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=662766392]
+layout_mode = 2
+text = "Poppy
+Jelly"
+
+[node name="Jelly3Input" type="LineEdit" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=1815432328]
+layout_mode = 2
+placeholder_text = "00"
+max_length = 2
+emoji_menu_enabled = false
+
+[node name="Jelly4Label" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=807549143]
+layout_mode = 2
+text = "Allium
+Jelly"
+
+[node name="Jelly4Input" type="LineEdit" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=376528181]
+layout_mode = 2
+placeholder_text = "00"
+max_length = 2
+emoji_menu_enabled = false
+
+[node name="MarginContainer2" type="MarginContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel" unique_id=1123277113]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_right = 5
+
+[node name="JellyControl1" type="HBoxContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer2" unique_id=512438348]
+layout_mode = 2
+alignment = 1
+
+[node name="BuildBee" type="Button" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer2/JellyControl1" unique_id=1235489706]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Build"
+
+[node name="CancelBee" type="Button" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer2/JellyControl1" unique_id=652160705]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cancel"
 
 [node name="ResourceLabels" type="VBoxContainer" parent="Main Scene" unique_id=546606984]
 layout_mode = 1
@@ -136,5 +224,5 @@ horizontal_alignment = 2
 autowrap_mode = 2
 
 [connection signal="pressed" from="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer/ChangeScenes" to="." method="changeMainScenes"]
-[connection signal="empty_clicked" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BuildPanel" to="." method="_on_build_panel_empty_clicked"]
-[connection signal="item_selected" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BuildPanel" to="." method="_on_build_panel_item_selected"]
+[connection signal="empty_clicked" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/HBoxContainer/BuildPanel" to="." method="_on_build_panel_empty_clicked"]
+[connection signal="item_selected" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/HBoxContainer/BuildPanel" to="." method="_on_build_panel_item_selected"]

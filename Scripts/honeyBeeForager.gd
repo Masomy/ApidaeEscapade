@@ -62,7 +62,7 @@ func _ready():
 	
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
-	beeStats.reduceLongevity(delta) # Reduce the longevity by 1 every second
+	beeStats.beeUpkeep(delta) # Reduce the longevity by 1 every second
 	if beeStats.currentLongevity <= 0:
 		deathEffects()
 	

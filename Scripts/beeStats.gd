@@ -8,8 +8,9 @@ class_name BeeData
 @export var beeName: String
 
 # Simulation Stats
-const maxHunger = 100
-var hunger: float = 100
+var maxHunger = 100
+var currentHunger: float = 100
+var hungerUsage: float = 1
 @export var startingLongevity: float = 900
 var currentLongevity: float = startingLongevity
 var physicalDeclineThreshold: float = .25
@@ -43,26 +44,10 @@ func getGatheringRateScalar():
 func getResourceDetectionRadius():
 	return resourceNodeDetectionRadius * longevityScalar
 
-# Raw Resources
-# Crop			 Basket
-# Nectar, Water, Pollen, PlantResin
-var rawResources: Vector4 = Vector4.ZERO
 #endregion
 
-var startingSearchRadius = 500
 
-func getStartingSearchRadius():
-	return startingSearchRadius
-
-#region Foraging Specifics
-@export var homeHivePosition: Vector2 = Vector2.ZERO
-
-# Selection Group 0 is the standard forage selection group set to the hive
-# All other selection groups are away from the hive
-var beeSelectionGroup: int = 1
-#endregion
-
-#region Nursing Specifics
+#region Nursing Stats
 var maxTaskPoints: float = 50 # Maximum number of task points held
 var taskPointGain: float = 10 # Number of task points gained per second
 
@@ -73,6 +58,32 @@ func getTaskPointGain():
 	return taskPointGain * longevityScalar
 #endregion
 
+# General Specifics not related to stats
+var startingSearchRadius = 500
+
+func getStartingSearchRadius():
+	return startingSearchRadius
+	
+# Raw Resources
+# Crop			 Basket
+# Nectar, Water, Pollen, PlantResin
+var rawResources: Vector4 = Vector4.ZERO
+
+
+
+#region Foraging Specifics
+@export var homeHivePosition: Vector2 = Vector2.ZERO
+
+# Selection Group 0 is the standard forage selection group set to the hive
+# All other selection groups are away from the hive
+var beeSelectionGroup: int = 1
+#endregion
+
+
+func beeUpkeep(delta: float):
+	reduceLongevity(delta)
+	# Address Hunger
+
 
 ## Reduces the bees current longevity by the given amount
 func reduceLongevity(amount: float):
@@ -81,3 +92,67 @@ func reduceLongevity(amount: float):
 
 func updateLongeveityScalar():
 	longevityScalar = 1 + min(0, currentLongevity/startingLongevity - physicalDeclineThreshold)
+
+
+const JellyStatModification = 0.01
+
+func statModification(amount, scalar):
+	return amount * (1 + (scalar * JellyStatModification))
+
+
+func jelly1(amount):
+	# Downsides
+	hungerUsage *= statModification(amount, -1)
+	taskPointGain *= statModification(amount, -2)
+	
+	# Upsides
+	gatheringRateScalar *= statModification(amount, 1)
+	movementSpeed *= statModification(amount, 3)
+	turnRadius *= statModification(amount, 3)
+	
+	
+func jelly2(amount):
+	# Downsides
+	taskPointGain *= statModification(amount, -1)
+	movementSpeed *= statModification(amount, -2)
+	turnRadius *= statModification(amount, -2)
+	
+	# Upsides
+	gatheringRateScalar *= statModification(amount, 1)
+	maxCropSize *= statModification(amount, 3)
+	maxPollenBasket *= statModification(amount, 3)
+	
+
+func jelly3(amount):
+	# Downsides
+	hungerUsage *= statModification(amount, -1)
+	gatheringRateScalar *= statModification(amount, -2)
+
+	# Upsides
+	resourceNodeDetectionRadius *= statModification(amount, 1)
+	taskPointGain *= statModification(amount, 3)
+
+
+func jelly4(amount):
+	# Downsides
+	movementSpeed *= statModification(amount, -1)
+	turnRadius *= statModification(amount, -1)
+
+	maxCropSize *= statModification(amount, -1)
+	maxPollenBasket *= statModification(amount, -1)
+	gatheringRateScalar *= statModification(amount, -1)
+	resourceNodeDetectionRadius *= statModification(amount, -1)
+	taskPointGain *= statModification(amount, -1)
+	
+	# Upsides
+	startingLongevity *= statModification(amount ,1)
+	currentLongevity *= statModification(amount ,1)
+	physicalDeclineThreshold *= statModification(amount , -1)
+	
+	maxHunger *= statModification(amount, 1)
+	currentHunger *= statModification(amount, 1)
+	hungerUsage *= statModification(amount, -1)
+
+
+
+	
