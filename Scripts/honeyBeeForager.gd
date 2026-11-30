@@ -411,7 +411,7 @@ func giveResources(resourcesGiven: Vector4):
 #endregion
 
 #region Expedition changes and movement
-func updateExpedition(markerNumber: int, markerPosition: Vector2, gatheringPercentage: Vector4):
+func updateExpedition(markerNumber: String, markerPosition: Vector2, gatheringPercentage: Vector4):
 	if markerNumber == beeStats.beeSelectionGroup:
 		reassignPriorities(markerPosition)
 		expeditionPosition = markerPosition

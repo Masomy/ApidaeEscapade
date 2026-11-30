@@ -143,6 +143,7 @@ theme_override_constants/margin_right = 5
 
 [node name="GridContainer" type="GridContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer" unique_id=1317538380]
 layout_mode = 2
+theme_override_constants/h_separation = 8
 columns = 4
 
 [node name="DandelionLabel" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=949422842]

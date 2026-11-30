@@ -4,20 +4,24 @@ extends Node2D
 
 #Key: integer that is gotten from UI, Value [position, UI element showing position, 
 # 											 Resource Gathering Rate Percentage]
-var expeditionMarkers: Dictionary = {}
+var expeditionMarkers: Dictionary[String, Array] = {}
 
-var selectedExpeditionMarker = 1
+var selectedExpeditionMarker: String = "0"
 
 const DefaultResourceGatheringPercentage = Vector4(.5, .1, .3, .1)
+# Protected Groups
+const WorldDefault = "WorldDefault"
+const HiveDefault = "HiveDefault"
+
 
 func _ready():
 	EventHandler.beeGroupChanged.connect(assignBeeGroup)
-	addExpeditionMarker(0)
-	expeditionMarkers[0][1].setVisibility(false)
+	addExpeditionMarker(WorldDefault)
+	expeditionMarkers[WorldDefault][1].setVisibility(false)
 	
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not EventHandler.isWorldMapActive() or selectedExpeditionMarker == 0:
+	if not EventHandler.isWorldMapActive() or selectedIsProtectedGroup():
 		return
 	if event.is_action_released("left_mouse_button"):
 		if EventHandler.getMouseMode() == EventHandler.MouseModes.Expedition:
@@ -36,7 +40,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			assignBeeGroup(selectedExpeditionMarker)
 
 
-func assignBeeGroup(beeGroupNumber):
+func selectedIsProtectedGroup() -> bool:
+	return selectedExpeditionMarker == WorldDefault or selectedExpeditionMarker == HiveDefault
+
+
+func assignBeeGroup(beeGroupNumber: String):
 	if not expeditionMarkers.has(beeGroupNumber):
 		addExpeditionMarker(beeGroupNumber)
 	
@@ -44,7 +52,7 @@ func assignBeeGroup(beeGroupNumber):
 	EventHandler.expeditionMarkerUpdated.emit(beeGroupNumber, beeGroupMarker[0], beeGroupMarker[2])
 
 
-func addExpeditionMarker(markerNumber: int, markerPosition=Vector2.ZERO):
+func addExpeditionMarker(markerNumber: String, markerPosition=Vector2.ZERO):
 	var indicator = expeditionIndicator.instantiate()
 	indicator.setLabel(str(markerNumber))
 	expeditionMarkers[markerNumber] = [markerPosition, indicator, DefaultResourceGatheringPercentage]
@@ -52,14 +60,14 @@ func addExpeditionMarker(markerNumber: int, markerPosition=Vector2.ZERO):
 
 
 #region Gathering Rate Percentage Handling
-func updateGatheringPercentage(markerNumber: int, gatheringPercentage: Vector4):
+func updateGatheringPercentage(expeditionGroup: String, gatheringPercentage: Vector4):
 	if validateGatheringPercentage(gatheringPercentage):
-		expeditionMarkers[markerNumber][2] = gatheringPercentage
+		expeditionMarkers[expeditionGroup][2] = gatheringPercentage
 	else:
 		print("Gathering Percentage Invalid, scaling to appropriate percentage")
-		expeditionMarkers[markerNumber][2] = gatheringPercentage.normalized()
+		expeditionMarkers[expeditionGroup][2] = gatheringPercentage.normalized()
 	
-	assignBeeGroup(markerNumber)
+	assignBeeGroup(expeditionGroup)
 
 
 func validateGatheringPercentage(gatheringPercentage: Vector4) -> bool:

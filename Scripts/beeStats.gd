@@ -6,6 +6,10 @@ class_name BeeData
 # Things of note, bees forget their gathering positions when they enter the hive
 
 @export var beeName: String
+# Selection Group 0 is the standard forage selection group set to the hive
+# All other selection groups are away from the hive
+var beeSelectionGroup: String = "0"
+
 
 # Simulation Stats
 var maxHunger = 100
@@ -74,9 +78,6 @@ var rawResources: Vector4 = Vector4.ZERO
 #region Foraging Specifics
 @export var homeHivePosition: Vector2 = Vector2.ZERO
 
-# Selection Group 0 is the standard forage selection group set to the hive
-# All other selection groups are away from the hive
-var beeSelectionGroup: int = 1
 #endregion
 
 

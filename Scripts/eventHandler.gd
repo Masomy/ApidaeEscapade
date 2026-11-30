@@ -5,7 +5,7 @@ var superDebug = false
 # These are signals that need to be passed between different views.
 # Signal between the expedition marker telling the bee the marker 
 # position changed
-signal expeditionMarkerUpdated(markerNumber: int, markerPosition: Vector2, gatheringRate: Vector4)
+signal expeditionMarkerUpdated(expeditionGroup: String, markerPosition: Vector2, gatheringRate: Vector4)
 # Signal between the bee and expedition marker asking for a position
 # of an expedition marker
 signal beeGroupChanged(beeGroupNumber: int)

@@ -5,14 +5,14 @@
 [node name="ExpeditionIndicator" type="Node2D" unique_id=619785868]
 script = ExtResource("1_4okco")
 
-[node name="Shape" type="ColorRect" parent="." unique_id=415842974]
-offset_right = 15.0
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1463004229]
+offset_right = 57.0
 offset_bottom = 23.0
+
+[node name="Shape" type="ColorRect" parent="PanelContainer" unique_id=415842974]
+layout_mode = 2
 color = Color(0.42662993, 0.55469036, 0.96301204, 1)
 
-[node name="Label" type="Label" parent="Shape" unique_id=1699017400]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 49.0
-text = "1
-"
+[node name="Label" type="Label" parent="PanelContainer" unique_id=1699017400]
+layout_mode = 2
+text = "Default"
