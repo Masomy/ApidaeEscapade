@@ -6,7 +6,7 @@ extends Node2D
 # 											 Resource Gathering Rate Percentage]
 var expeditionMarkers: Dictionary[String, Array] = {}
 
-var selectedExpeditionMarker: String = "0"
+var selectedExpeditionMarker: String = "zzzzzzzzzzzzzzzzzzzzzz"
 
 const DefaultResourceGatheringPercentage = Vector4(.5, .1, .3, .1)
 # Protected Groups
@@ -23,6 +23,7 @@ func _ready():
 func _unhandled_input(event: InputEvent) -> void:
 	if not EventHandler.isWorldMapActive() or selectedIsProtectedGroup():
 		return
+	
 	if event.is_action_released("left_mouse_button"):
 		if EventHandler.getMouseMode() == EventHandler.MouseModes.Expedition:
 			print("Succesful Event")
@@ -54,7 +55,7 @@ func assignBeeGroup(beeGroupNumber: String):
 
 func addExpeditionMarker(markerNumber: String, markerPosition=Vector2.ZERO):
 	var indicator = expeditionIndicator.instantiate()
-	indicator.setLabel(str(markerNumber))
+	indicator.setLabel(markerNumber)
 	expeditionMarkers[markerNumber] = [markerPosition, indicator, DefaultResourceGatheringPercentage]
 	self.add_child(indicator)
 

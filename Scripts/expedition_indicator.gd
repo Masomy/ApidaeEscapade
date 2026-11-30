@@ -6,7 +6,7 @@ func _ready() -> void:
 	pass
 	
 func setLabel(labelText: String):
-	$Shape/Label.text = labelText
+	%ExpeditionLabel.text = labelText
 
 func setVisibility(visibility: bool):
 	visible = visibility
