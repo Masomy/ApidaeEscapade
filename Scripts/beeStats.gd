@@ -100,7 +100,7 @@ func statModification(amount, scalar):
 	return amount * (1 + (scalar * JellyStatModification))
 
 
-func jelly1(amount):
+func dandelionJelly(amount):
 	# Downsides
 	hungerUsage *= statModification(amount, -1)
 	taskPointGain *= statModification(amount, -2)
@@ -111,7 +111,7 @@ func jelly1(amount):
 	turnRadius *= statModification(amount, 3)
 	
 	
-func jelly2(amount):
+func lavenderJelly(amount):
 	# Downsides
 	taskPointGain *= statModification(amount, -1)
 	movementSpeed *= statModification(amount, -2)
@@ -123,7 +123,7 @@ func jelly2(amount):
 	maxPollenBasket *= statModification(amount, 3)
 	
 
-func jelly3(amount):
+func poppyJelly(amount):
 	# Downsides
 	hungerUsage *= statModification(amount, -1)
 	gatheringRateScalar *= statModification(amount, -2)
@@ -133,7 +133,7 @@ func jelly3(amount):
 	taskPointGain *= statModification(amount, 3)
 
 
-func jelly4(amount):
+func alliumJelly(amount):
 	# Downsides
 	movementSpeed *= statModification(amount, -1)
 	turnRadius *= statModification(amount, -1)

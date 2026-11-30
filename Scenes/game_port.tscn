@@ -98,6 +98,7 @@ grow_horizontal = 0
 mouse_filter = 1
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel" unique_id=338991588]
+visible = false
 layout_mode = 2
 alignment = 1
 
@@ -144,46 +145,90 @@ theme_override_constants/margin_right = 5
 layout_mode = 2
 columns = 4
 
-[node name="Jelly1Label" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=949422842]
+[node name="DandelionLabel" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=949422842]
 layout_mode = 2
+tooltip_text = "Dandelion Jelly: 
+Honey: ___ 
+Bee Bread: ___ 
+Propolis: ___
+Boosts movement abilities and gathering rate but increases the hunger cost and a loss of focus on hive tasks"
+mouse_filter = 0
 text = "Dandelion 
 Jelly"
 
-[node name="Jelly1Input" type="LineEdit" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=447082103]
+[node name="DandelionInput" type="LineEdit" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=447082103]
 layout_mode = 2
+tooltip_text = "Dandelion Jelly: 
+Honey: ___ 
+Bee Bread: ___ 
+Propolis: ___
+Boosts movement abilities and gathering rate but increases the hunger cost and a loss of focus on hive tasks"
 placeholder_text = "00"
 max_length = 2
 emoji_menu_enabled = false
 
-[node name="Jelly2Label2" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=1721721556]
+[node name="LavenderLabel" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=1721721556]
 layout_mode = 2
+tooltip_text = "Lavender Jelly: 
+Honey: ___ 
+Bee Bread: ___ 
+Propolis: ___
+Increases resource storage and gathering abilites at the cost of movement abilities and loss of focus on hive tasks."
+mouse_filter = 0
 text = "Lavender
 Jelly"
 
-[node name="Jelly2Input2" type="LineEdit" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=1176479125]
+[node name="LavenderInput" type="LineEdit" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=1176479125]
 layout_mode = 2
+tooltip_text = "Lavender Jelly: 
+Honey: ___ 
+Bee Bread: ___ 
+Propolis: ___
+Increases resource storage and gathering abilites at the cost of movement abilities and loss of focus on hive tasks."
 placeholder_text = "00"
 max_length = 2
 emoji_menu_enabled = false
 
-[node name="Jelly3Label" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=662766392]
+[node name="PoppyLabel" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=662766392]
 layout_mode = 2
+tooltip_text = "Poppy Jelly: 
+Honey: ___ 
+Bee Bread: ___ 
+Propolis: ___
+Boosts focus on hive tasks and searching for things but increases the hunger cost and reduces gathering rate"
+mouse_filter = 0
 text = "Poppy
 Jelly"
 
-[node name="Jelly3Input" type="LineEdit" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=1815432328]
+[node name="PoppyInput" type="LineEdit" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=1815432328]
 layout_mode = 2
+tooltip_text = "Poppy Jelly: 
+Honey: ___ 
+Bee Bread: ___ 
+Propolis: ___
+Boosts focus on hive tasks and searching for things but increases the hunger cost and reduces gathering rate"
 placeholder_text = "00"
 max_length = 2
 emoji_menu_enabled = false
 
-[node name="Jelly4Label" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=807549143]
+[node name="AlliumLabel" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=807549143]
 layout_mode = 2
+tooltip_text = "Allium Jelly: 
+Honey: ___ 
+Bee Bread: ___ 
+Propolis: ___
+Increases the life of bees and decreases their hunger drive but the bees are slightly weaker in all capacities"
+mouse_filter = 0
 text = "Allium
 Jelly"
 
-[node name="Jelly4Input" type="LineEdit" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=376528181]
+[node name="AlliumInput" type="LineEdit" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=376528181]
 layout_mode = 2
+tooltip_text = "Allium Jelly: 
+Honey: ___ 
+Bee Bread: ___ 
+Propolis: ___
+Increases the life of bees and decreases their hunger drive but the bees are slightly weaker in all capacities"
 placeholder_text = "00"
 max_length = 2
 emoji_menu_enabled = false
