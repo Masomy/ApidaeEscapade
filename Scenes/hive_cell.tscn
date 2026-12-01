@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://dq5o5vit1g0e6" path="res://Images/HiveCellImage/honeyCell.png" id="6_nlrdu"]
 [ext_resource type="Texture2D" uid="uid://dg08tijniyj1b" path="res://Images/HiveCellImage/CappedCell.png" id="7_pmoew"]
 [ext_resource type="Texture2D" uid="uid://cjyxqmh6v6542" path="res://Images/HiveCellImage/BlueCell.png" id="9_2rnd8"]
+[ext_resource type="Texture2D" uid="uid://dck2eob7prjxd" path="res://Images/HiveCellImage/purpleCell.png" id="10_kmh8r"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_50wlh"]
 animations = [{
@@ -44,6 +45,9 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": ExtResource("9_2rnd8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_kmh8r")
 }],
 "loop": 1,
 "name": &"default",

@@ -60,7 +60,9 @@ var mouseIsHovering: bool = false
 var ableToBuild: bool = false
 var waitingToBuild: bool = false
 var buildingSpriteIsVisible: bool = false
-var visibleBuildingSpriteFrame: int = 3
+var visibleBuildingSpriteFrame: int = 2
+const selectedBuildingSpriteFrame: int = 3
+var isSelected:bool = false
 
 var canSpawnBee: bool = false
 var newBeeStats: BeeData = null
@@ -89,9 +91,13 @@ func _on_mouse_entered():
 
 
 func _on_mouse_exited():
-	$buildingSprite.visible = buildingSpriteIsVisible
-	if buildingSpriteIsVisible:
-		updateBuildingSprite(visibleBuildingSpriteFrame)
+	if isSelected:
+		$buildingSprite.visible = true
+		updateBuildingSprite(selectedBuildingSpriteFrame)
+	else:
+		$buildingSprite.visible = buildingSpriteIsVisible
+		if buildingSpriteIsVisible:
+			updateBuildingSprite(visibleBuildingSpriteFrame)
 	mouseIsHovering = false
 	ableToBuild = false
 	
@@ -240,6 +246,18 @@ func validStateChange(nextState: CellState) -> bool:
 	
 	# Any other change is invalid
 	return false
+	
+	
+func selectCell():
+	isSelected = true
+	
+	
+	
+func deselectCell():
+	$buildingSprite.visible = buildingSpriteIsVisible
+	if buildingSpriteIsVisible:
+		updateBuildingSprite(visibleBuildingSpriteFrame)
+	isSelected = false
 #endregion
 
 
@@ -369,5 +387,4 @@ func progressBeeSpawn():
 		EventHandler.beeGoesToNurse.emit(newBeeStats, global_position)
 	else:
 		canSpawnBee = true
-
 #endregion

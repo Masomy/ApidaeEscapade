@@ -252,8 +252,13 @@ func setEntitiesTemperature(specificEntity):
 
 
 func updateSelectedHiveCell(hiveCell):
+	if selectedHiveCell != null:
+		selectedHiveCell.deselectCell()
+	
 	selectedHiveCell = hiveCell
+	selectedHiveCell.selectCell()
 	hiveCellSelected.emit(hiveCell.currentState)
+	
 	
 
 
