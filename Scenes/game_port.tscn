@@ -98,12 +98,12 @@ grow_horizontal = 0
 mouse_filter = 1
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel" unique_id=338991588]
-visible = false
 layout_mode = 2
 alignment = 1
 
 [node name="BuildPanel" type="ItemList" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/HBoxContainer" unique_id=1881480959]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 offset_transform_position = Vector2(5, 5)
@@ -125,6 +125,8 @@ item_3/text = "Delete Comb"
 item_3/icon = ExtResource("6_3yt1g")
 
 [node name="MakeBeePanel" type="VBoxContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel" unique_id=1097441201]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 offset_transform_position = Vector2(5, 5)
 offset_transform_visual_only = false
@@ -149,90 +151,136 @@ columns = 4
 [node name="DandelionLabel" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=949422842]
 layout_mode = 2
 tooltip_text = "Dandelion Jelly: 
-Honey: ___ 
-Bee Bread: ___ 
-Propolis: ___
-Boosts movement abilities and gathering rate but increases the hunger cost and a loss of focus on hive tasks"
+Honey: 2 
+Bee Bread: 2 
+Propolis: 1
+Stat Change:
+Upsides
+Movement: +++
+Gathering Rate: +
+Downsides
+Increased Hunger: +
+Hive Task Focus: --"
 mouse_filter = 0
 text = "Dandelion 
 Jelly"
 
-[node name="DandelionInput" type="LineEdit" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=447082103]
+[node name="DandelionInput" type="SpinBox" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=402827349]
 layout_mode = 2
 tooltip_text = "Dandelion Jelly: 
-Honey: ___ 
-Bee Bread: ___ 
-Propolis: ___
-Boosts movement abilities and gathering rate but increases the hunger cost and a loss of focus on hive tasks"
-placeholder_text = "00"
-max_length = 2
-emoji_menu_enabled = false
+Honey: 2 
+Bee Bread: 2 
+Propolis: 1
+Stat Change:
+Upsides
+Movement: +++
+Gathering Rate: +
+Downsides
+Increased Hunger: +
+Hive Task Focus: --"
+max_value = 99.0
+rounded = true
+update_on_text_changed = true
 
 [node name="LavenderLabel" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=1721721556]
 layout_mode = 2
 tooltip_text = "Lavender Jelly: 
-Honey: ___ 
-Bee Bread: ___ 
-Propolis: ___
-Increases resource storage and gathering abilites at the cost of movement abilities and loss of focus on hive tasks."
+Honey: 2
+Bee Bread: 1 
+Propolis: 1
+Stat Change:
+Upsides
+Resource Storage: +++
+Gathering Rate: +
+Downsides
+Hive Task Focus: -
+Movement: --"
 mouse_filter = 0
 text = "Lavender
 Jelly"
 
-[node name="LavenderInput" type="LineEdit" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=1176479125]
+[node name="LavenderInput" type="SpinBox" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=1605273083]
 layout_mode = 2
 tooltip_text = "Lavender Jelly: 
-Honey: ___ 
-Bee Bread: ___ 
-Propolis: ___
-Increases resource storage and gathering abilites at the cost of movement abilities and loss of focus on hive tasks."
-placeholder_text = "00"
-max_length = 2
-emoji_menu_enabled = false
+Honey: 2
+Bee Bread: 1 
+Propolis: 1
+Stat Change:
+Upsides
+Resource Storage: +++
+Gathering Rate: +
+Downsides
+Hive Task Focus: -
+Movement: --"
+max_value = 99.0
+rounded = true
+update_on_text_changed = true
 
 [node name="PoppyLabel" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=662766392]
 layout_mode = 2
 tooltip_text = "Poppy Jelly: 
-Honey: ___ 
-Bee Bread: ___ 
-Propolis: ___
-Boosts focus on hive tasks and searching for things but increases the hunger cost and reduces gathering rate"
+Honey: 2 
+Bee Bread: 2 
+Propolis: 1
+Stat Change:
+Upsides
+Hive Task Focus: +++
+Vision: +
+Downsides
+Increased Hunger: +
+Gathering Rate: --"
 mouse_filter = 0
 text = "Poppy
 Jelly"
 
-[node name="PoppyInput" type="LineEdit" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=1815432328]
+[node name="PoppyInput" type="SpinBox" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=2064901617]
 layout_mode = 2
 tooltip_text = "Poppy Jelly: 
-Honey: ___ 
-Bee Bread: ___ 
-Propolis: ___
-Boosts focus on hive tasks and searching for things but increases the hunger cost and reduces gathering rate"
-placeholder_text = "00"
-max_length = 2
-emoji_menu_enabled = false
+Honey: 2 
+Bee Bread: 2 
+Propolis: 1
+Stat Change:
+Upsides
+Hive Task Focus: +++
+Vision: +
+Downsides
+Increased Hunger: +
+Gathering Rate: --"
+max_value = 99.0
+rounded = true
+update_on_text_changed = true
 
 [node name="AlliumLabel" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=807549143]
 layout_mode = 2
 tooltip_text = "Allium Jelly: 
-Honey: ___ 
-Bee Bread: ___ 
-Propolis: ___
-Increases the life of bees and decreases their hunger drive but the bees are slightly weaker in all capacities"
+Honey: 2
+Bee Bread: 0 
+Propolis: 2
+Stat Change:
+Upsides
+Longevity: +++
+Hunger Usage: -
+Downsides
+Other Stats: -"
 mouse_filter = 0
 text = "Allium
 Jelly"
 
-[node name="AlliumInput" type="LineEdit" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=376528181]
+[node name="AlliumInput" type="SpinBox" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer" unique_id=110876509]
 layout_mode = 2
 tooltip_text = "Allium Jelly: 
-Honey: ___ 
-Bee Bread: ___ 
-Propolis: ___
-Increases the life of bees and decreases their hunger drive but the bees are slightly weaker in all capacities"
-placeholder_text = "00"
-max_length = 2
-emoji_menu_enabled = false
+Honey: 2
+Bee Bread: 0 
+Propolis: 2
+Stat Change:
+Upsides
+Longevity: +++
+Hunger Usage: -
+Downsides
+Other Stats: -"
+max_value = 99.0
+rounded = true
+update_on_text_changed = true
 
 [node name="MarginContainer2" type="MarginContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel" unique_id=1123277113]
 layout_mode = 2
@@ -272,3 +320,9 @@ autowrap_mode = 2
 [connection signal="pressed" from="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer/ChangeScenes" to="." method="changeMainScenes"]
 [connection signal="empty_clicked" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/HBoxContainer/BuildPanel" to="." method="_on_build_panel_empty_clicked"]
 [connection signal="item_selected" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/HBoxContainer/BuildPanel" to="." method="_on_build_panel_item_selected"]
+[connection signal="value_changed" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer/DandelionInput" to="." method="_on_dandelion_input_value_changed"]
+[connection signal="value_changed" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer/LavenderInput" to="." method="_on_lavender_input_value_changed"]
+[connection signal="value_changed" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer/PoppyInput" to="." method="_on_poppy_input_value_changed"]
+[connection signal="value_changed" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer/AlliumInput" to="." method="_on_allium_input_value_changed"]
+[connection signal="pressed" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer2/JellyControl1/BuildBee" to="." method="_on_build_bee_pressed"]
+[connection signal="pressed" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer2/JellyControl1/CancelBee" to="." method="_on_cancel_bee_pressed"]

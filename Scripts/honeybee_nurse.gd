@@ -4,6 +4,7 @@ class_name Nurse
 const superDebug = false
 const stateDebug = true
 const selectPositionDebug = false
+const taskDetectionDebug = false
 
 
 enum  NurseStates {Default, RandomPosition, TaskPosition, NearbyRandomPosition}
@@ -143,9 +144,11 @@ func selectNextTask():
 
 func _on_task_detection_area_entered(area: Area2D) -> void:
 	if area.is_in_group("NurseTask"):
-		print("Found Task!")
+		if superDebug and taskDetectionDebug:
+			print("Found Task!")
 		taskPositions[area.global_position] = area.taskPriority
-		print("Task Positions Remembered: ", taskPositions)
+		if superDebug and taskDetectionDebug:
+			print("Task Positions Remembered: ", taskPositions)
 		resetNoTaskFound()
 		setState(NurseStates.TaskPosition, "Found a task")
 

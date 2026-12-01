@@ -98,62 +98,38 @@ func updateLongeveityScalar():
 const JellyStatModification = 0.01
 
 func statModification(amount, scalar):
-	return amount * (1 + (scalar * JellyStatModification))
+	return (scalar * JellyStatModification * amount)
 
 
-func dandelionJelly(amount):
-	# Downsides
-	hungerUsage *= statModification(amount, -1)
-	taskPointGain *= statModification(amount, -2)
+func jellyStatModification(jellyAmounts: Vector4):
+	var dandelion = jellyAmounts[0]
+	var lavender = jellyAmounts[1]
+	var poppy = jellyAmounts[2]
+	var allium = jellyAmounts[3]
 	
-	# Upsides
-	gatheringRateScalar *= statModification(amount, 1)
-	movementSpeed *= statModification(amount, 3)
-	turnRadius *= statModification(amount, 3)
+	# Longevity Modification
+	startingLongevity *= 1 + statModification(allium ,3)
+	currentLongevity *= 1 + statModification(allium ,3)
+	physicalDeclineThreshold *= 1 + statModification(allium, -3)
 	
+	# Hunger Modification
+	maxHunger *= 1 + statModification(allium, 1)
+	currentHunger *= 1 + statModification(allium, 1)
+	hungerUsage *= 1 + statModification(dandelion, 1) + statModification(poppy, 1) + statModification(allium, -1)
 	
-func lavenderJelly(amount):
-	# Downsides
-	taskPointGain *= statModification(amount, -1)
-	movementSpeed *= statModification(amount, -2)
-	turnRadius *= statModification(amount, -2)
+	# Movement Modification
+	movementSpeed *= 1 + statModification(dandelion, 3) + statModification(lavender, -2) + statModification(allium ,-.5)
+	turnRadius *= 1 + statModification(dandelion, 3) + statModification(lavender, -2) + statModification(allium ,-.5)
 	
-	# Upsides
-	gatheringRateScalar *= statModification(amount, 1)
-	maxCropSize *= statModification(amount, 3)
-	maxPollenBasket *= statModification(amount, 3)
+	# Resource Storage Modification
+	maxCropSize *= 1 + statModification(lavender, 3) + statModification(allium ,-.5)
+	maxPollenBasket *= 1 + statModification(lavender, 3) + statModification(allium ,-.5)
 	
-
-func poppyJelly(amount):
-	# Downsides
-	hungerUsage *= statModification(amount, -1)
-	gatheringRateScalar *= statModification(amount, -2)
-
-	# Upsides
-	resourceNodeDetectionRadius *= statModification(amount, 1)
-	taskPointGain *= statModification(amount, 3)
-
-
-func alliumJelly(amount):
-	# Downsides
-	movementSpeed *= statModification(amount, -1)
-	turnRadius *= statModification(amount, -1)
-
-	maxCropSize *= statModification(amount, -1)
-	maxPollenBasket *= statModification(amount, -1)
-	gatheringRateScalar *= statModification(amount, -1)
-	resourceNodeDetectionRadius *= statModification(amount, -1)
-	taskPointGain *= statModification(amount, -1)
+	# Gathering Rate Modification
+	gatheringRateScalar *= 1 + statModification(dandelion, 1) + statModification(lavender, 1) + statModification(poppy, -2) + statModification(allium ,-.5)
 	
-	# Upsides
-	startingLongevity *= statModification(amount ,1)
-	currentLongevity *= statModification(amount ,1)
-	physicalDeclineThreshold *= statModification(amount , -1)
+	# Vision Modification
+	resourceNodeDetectionRadius *= 1 + statModification(poppy, 1) + statModification(allium ,-.5)
 	
-	maxHunger *= statModification(amount, 1)
-	currentHunger *= statModification(amount, 1)
-	hungerUsage *= statModification(amount, -1)
-
-
-
-	
+	# Task Focus Modification
+	taskPointGain *= 1 + statModification(dandelion, -2) + statModification(lavender, -1) + statModification(poppy, 3) + statModification(allium ,-.5)

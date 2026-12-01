@@ -8,10 +8,14 @@ var superDebug = false
 signal expeditionMarkerUpdated(expeditionGroup: String, markerPosition: Vector2, gatheringRate: Vector4)
 # Signal between the bee and expedition marker asking for a position
 # of an expedition marker
-signal beeGroupChanged(beeGroupNumber: int)
+signal beeGroupChanged(beeGroupNumber: String)
+# Signal between the World Map Hive to the Gameport to deposit
+# resources
+signal beeDepositedResources(beeBody)
+
 
 # Both of these signals are used to make bees in their respective worlds.
-signal beeGoesToNurse(beeStats: BeeData)
+signal beeGoesToNurse(beeStats: BeeData, beePosition: Vector2)
 signal beeGoesToForage(beeStats: BeeData)
 
 # Signal between the resource node and resource node generator (and maybe bees in future)
@@ -19,9 +23,9 @@ signal beeGoesToForage(beeStats: BeeData)
 # signal resourceNodeDied(nodePosition)
 signal hiveCellStorageChanged(amountChanged)
 
-# Signal between the World Map Hive to the Gameport to deposit
-# resources
-signal beeDepositedResources(beeBody)
+signal hiveCellSelected(cellType)
+
+
 
 signal requestGlobalTemperature(entity)
 
@@ -30,9 +34,11 @@ signal requestGlobalTemperature(entity)
 enum MouseModes {Expedition, Menu, BuildMode, SelectionMode}
 enum ActiveScenes {WorldMap, HiveMap}
 enum Buildings {Honey, Brood, Padding, Delete, None}
+enum BeeJelly {Dandelion, Lavender, Poppy, Allium}
+
 
 const BuildingInformation = {
-	# Building Enum: state, rawResourceCost, refinedResourceCost
+	# Building Enum: rawResourceCost, refinedResourceCost
 	Buildings.Honey: [Vector4(0, 0, 0, 0), Vector3(50, 0, 10)],
 	Buildings.Brood: [Vector4(0, 0, 0, 0), Vector3(50, 0, 25)],
 	Buildings.Padding: [Vector4(0, 0, 0, 0), Vector3(100, 0, 30)],
@@ -40,7 +46,19 @@ const BuildingInformation = {
 	Buildings.None: [Vector4(0, 0, 0, 0), Vector3(0, 0, 0)]
 }
 
+
+const BeeJellyCost = {
+	# Refined Resources
+	BeeJelly.Dandelion: Vector3(2, 2, 1),
+	BeeJelly.Lavender:  Vector3(2, 1, 1),
+	BeeJelly.Poppy: 	Vector3(2, 2, 1),
+	BeeJelly.Allium: 	Vector3(2, 0, 2)
+}
+# Refined Resources
+const BaseBeeCost = Vector3(100,50,5)
+
 const BuildingRefundAmount: float = .5
+const BeeRefundAmount: float = 1
 
 var currentMouseMode: MouseModes = MouseModes.Expedition
 var selectedBuilding = Buildings.None
@@ -48,11 +66,17 @@ var selectedBuilding = Buildings.None
 var hiveMapActive: bool = false
 var worldMapActive: bool = true
 
+var selectedHiveCell: HiveCell = null
+
 #region Resource Variables
 # Nectar, Water, Pollen, Plant Resin
-const StartingRawResources: Vector4 = Vector4.INF #Vector4(50, 25, 50, 25)
+# const StartingRawResources: Vector4 = Vector4.INF 
+const StartingRawResources: Vector4 = Vector4(50, 25, 50, 25)
+
 # Honey, Bee Bread, Propolis
-const StartingRefinedResources: Vector3 = Vector3.INF #Vector3(50, 20, 10)
+# const StartingRefinedResources: Vector3 = Vector3.INF
+# const StartingRefinedResources: Vector3 = Vector3(50, 20, 10)
+const StartingRefinedResources: Vector3 = Vector3(1000, 500, 100)
 
 const StartingBees = 5
 const MaxBees = 200
@@ -163,7 +187,35 @@ func spendResources(rawResources=Vector4.ZERO, refinedResources=Vector3.ZERO) ->
 	currentRefinedResources -= refinedResources
 	return true
 
+
+func gainResources(rawResources: Vector4= Vector4.ZERO, refinedResources: Vector3= Vector3.ZERO):
+	currentRawResources += rawResources
+	currentRefinedResources += refinedResources
+
+
+#region Bee Making Resource Functions
+func costOfBee(jellyAmounts: Vector4) -> Vector3:
+	var totalRefinedResourceCost = BaseBeeCost
+	totalRefinedResourceCost += jellyAmounts[0] * BeeJellyCost[BeeJelly.Dandelion]
+	totalRefinedResourceCost += jellyAmounts[1] * BeeJellyCost[BeeJelly.Lavender]
+	totalRefinedResourceCost += jellyAmounts[2] * BeeJellyCost[BeeJelly.Poppy]
+	totalRefinedResourceCost += jellyAmounts[3] * BeeJellyCost[BeeJelly.Allium]
+	return totalRefinedResourceCost
+	
+	
+func makeBee(jellyAmounts: Vector4) -> bool:
+	var beeCost = costOfBee(jellyAmounts)
+	if hasResources(Vector4.ZERO, beeCost):
+		spendResources(Vector4.ZERO, beeCost)
+		return true
+	return false
+#endregion
+
 #region Building Resource Functions
+func getCellBuildingCost(building: Buildings) -> Array:
+	return BuildingInformation[building]
+
+
 func hasSelectedBuildingResources() -> bool:
 	
 	if selectedBuilding == Buildings.None or selectedBuilding == Buildings.Delete:
@@ -197,6 +249,13 @@ func updateGlobalTemp():
 func setEntitiesTemperature(specificEntity):
 	specificEntity.setTemperature(currentGlobalTemperature)
 #endregion 
+
+
+func updateSelectedHiveCell(hiveCell):
+	selectedHiveCell = hiveCell
+	hiveCellSelected.emit(hiveCell.currentState)
+	
+
 
 # Called when the node enters the scene tree for the first time.
 func _ready():

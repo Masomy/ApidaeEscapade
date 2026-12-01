@@ -8,7 +8,7 @@ const animationDebug = false
 var cellName: String = ""
 
 var currentState: CellState = CellState.Empty
-var upcomingState = null
+var upcomingState: CellState = currentState
 
 signal stateChanged(cellPosition, activated)
 
@@ -20,7 +20,7 @@ enum CellState {
 	Padding
 }
 
-const BuildingStateToCellState = {
+var BuildingStateToCellState = {
 	EventHandler.Buildings.Delete: CellState.Empty,
 	EventHandler.Buildings.None: CellState.Empty,
 	EventHandler.Buildings.Honey: CellState.Honey,
@@ -28,7 +28,7 @@ const BuildingStateToCellState = {
 	EventHandler.Buildings.Padding: CellState.Padding
 }
 
-const CellStateToBuildingState = {
+var CellStateToBuildingState = {
 	CellState.Empty: EventHandler.Buildings.None,
 	CellState.Honey: EventHandler.Buildings.Honey,
 	CellState.Brood: EventHandler.Buildings.Brood,
@@ -46,20 +46,24 @@ const stateStats = {
 }
 var currentStorageCapacity = 0
 # Used for temperature handling
-var isActiveCell = false
+var isActiveCell: bool = false
 #endregion
 
 const CellTask: PackedScene = preload("res://Scenes/nurseTask.tscn")
-var currentCellTask: Node
+var currentCellTask: NurseTask
 
 
-var currentTemperature = 0
-const UpdateTemperatureTime = 5
+var currentTemperature: float = 0
+const UpdateTemperatureTime: float = 5
 
-var mouseIsHovering = false
-var ableToBuild = false
-var buildingSpriteIsVisible = false
-var visibleBuildingSpriteFrame = 3
+var mouseIsHovering: bool = false
+var ableToBuild: bool = false
+var waitingToBuild: bool = false
+var buildingSpriteIsVisible: bool = false
+var visibleBuildingSpriteFrame: int = 3
+
+var canSpawnBee: bool = false
+var newBeeStats: BeeData = null
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
@@ -93,25 +97,35 @@ func _on_mouse_exited():
 	
 
 func _unhandled_input(event: InputEvent) -> void:
-	# The event is a left mouse button click
-	if event is InputEventMouseButton and event.button_index == MouseButton.MOUSE_BUTTON_LEFT and event.pressed:
-		var selectedBuilding = EventHandler.getSelectedBuilding()
-		
-		# Handle Brood cell clicking
-		if selectedBuilding == EventHandler.Buildings.None and currentState==CellState.Brood:
-			# Add in functionality to pull up make bee menu
-			pass
-		
-		# Otherwise determine if able to build
-		# ableToBuild is check when the mouse enters the cell.
-		elif mouseIsHovering and ableToBuild:
-			# Ensure there is enough resources then set state
-			if EventHandler.makeBuilding(selectedBuilding):
-				# If the selected building is a delete action refund some cost
+	
+	if mouseIsHovering:
+		# The event is a left mouse button click
+		if event is InputEventMouseButton and event.button_index == MouseButton.MOUSE_BUTTON_LEFT and event.pressed:
+			var selectedBuilding = EventHandler.getSelectedBuilding()
+			# Handle Brood cell clicking
+			if selectedBuilding == EventHandler.Buildings.None:
+				# Add in functionality to pull up make bee menu
+				EventHandler.updateSelectedHiveCell(self)
+				
+				
+			# If the current cell is trying to build something cancel it
+			elif waitingToBuild:
+				print("Waiting to build")
 				if selectedBuilding == EventHandler.Buildings.Delete:
-					#print("Current State: ", currentState)
-					EventHandler.buildingPartialRefund(CellStateToBuildingState[currentState])
-				requestStateChange(BuildingStateToCellState[selectedBuilding])
+					cancelCurrentTask()
+				return
+			
+			# Otherwise determine if able to build
+			# ableToBuild is check when the mouse enters the cell.
+			elif ableToBuild:
+				# Ensure there is enough resources then set state
+				# Make building takes away the resources
+				if EventHandler.makeBuilding(selectedBuilding):
+					# If the selected building is a delete action refund some cost
+					if selectedBuilding == EventHandler.Buildings.Delete:
+						#print("Current State: ", currentState)
+						EventHandler.buildingPartialRefund(CellStateToBuildingState[currentState])
+					requestStateChange(BuildingStateToCellState[selectedBuilding])
 #endregion
 
 
@@ -138,6 +152,10 @@ func setState(state: CellState, reason=""):
 	updateStateStats(state)
 	stateChanged.emit(position, currentState != CellState.Empty)
 	
+	waitingToBuild = false
+	buildingSpriteIsVisible = false
+	$buildingSprite.visible = false
+	
 	# Temperature Handling
 	if isActiveCell:
 		$UpdateTemperatureTimer.paused = true
@@ -149,11 +167,18 @@ func setState(state: CellState, reason=""):
 func requestStateChange(state: CellState):
 	if superDebug and stateDebug:
 		print("State Change Requested!")
+		
+	if currentCellTask != null:
+		currentCellTask.cancel()
+	
 	currentCellTask = CellTask.instantiate()
 	currentCellTask.taskHasFinished.connect(currentTaskFinished)
 	
-	currentCellTask.setTaskType(NurseTask.TaskTypes.BuildCell)
+	var cellCosts = EventHandler.getCellBuildingCost(CellStateToBuildingState[state])
+	
+	currentCellTask.setTaskType(NurseTask.TaskTypes.BuildCell, cellCosts[0], cellCosts[1])
 	currentCellTask.setTaskCompletionPoints(stateStats[state][1])
+	
 	if superDebug and stateDebug:
 		print("Cell Completion Points: ", currentCellTask.completionTaskPoints)
 	upcomingState = state
@@ -161,16 +186,13 @@ func requestStateChange(state: CellState):
 	add_child(currentCellTask)
 	if superDebug and stateDebug:
 		print("Upcoming State: ", CellState.Empty)
-	var buildingFrame = 0 if upcomingState == CellState.Empty else 2
+	var buildingFrame = 0
+	if not upcomingState == CellState.Empty:
+		buildingFrame = 2
+		updateStateSprite(stateStats[upcomingState][3])
+		
+	waitingToBuild = true
 	updateBuildingSprite(buildingFrame, "The cell has a building task", true)
-
-
-func currentTaskFinished(taskType: NurseTask.TaskTypes):
-	match taskType:
-		NurseTask.TaskTypes.BuildCell:
-			setState(upcomingState, "Build Task Finished")
-			buildingSpriteIsVisible = false
-			$buildingSprite.visible = false
 
 
 func updateStateStats(state: CellState):
@@ -180,7 +202,7 @@ func updateStateStats(state: CellState):
 	updateStateSprite(currentCellStats[3])
 
 
-func updateStateSprite(spriteFrame, reason=""):
+func updateStateSprite(spriteFrame: int, reason=""):
 	if superDebug and animationDebug:
 		print("__________________________________________")
 		print("Cell Name %s" % cellName)
@@ -218,8 +240,34 @@ func validStateChange(nextState: CellState) -> bool:
 	
 	# Any other change is invalid
 	return false
+#endregion
 
+
+func currentTaskFinished(taskType: NurseTask.TaskTypes):
+	match taskType:
+		NurseTask.TaskTypes.BuildCell:
+			setState(upcomingState, "Build Task Finished")
+		NurseTask.TaskTypes.TendToBrood:
+			progressBeeSpawn()
+			
+			
+
+
+func cancelCurrentTask():
+	if currentCellTask == null:
+		return
+	var currentTaskType = currentCellTask.taskType
+	match currentTaskType:
+		NurseTask.TaskTypes.BuildCell:
+			upcomingState = currentState
+			setState(currentState, "Task type cancelled")
+		NurseTask.TaskTypes.TendToBrood:
+			$BeeCanSpawn.stop()
+			canSpawnBee = false
 	
+	currentCellTask.cancel()
+
+
 func isAbleToBuild() -> bool:
 	ableToBuild = false
 	
@@ -250,7 +298,7 @@ func isAbleToBuild() -> bool:
 	
 	return ableToBuild
 	
-#endregion
+
 
 func getNeighborCells():
 	$TemperatureCircle/TempCircleCollision.disabled = false
@@ -281,4 +329,45 @@ func resetTemperatureTimer():
 func _on_update_temperature_timer_timeout():
 	pass # Replace with function body.
 	
+#endregion
+
+#region Brood Cell management
+func buildBee(jellyAmounts: Vector4):
+	# Check you don't have a task going on already
+	if currentCellTask != null or not $BeeCanSpawn.is_stopped():
+		return
+	
+	# Check if you have the resources, if you don't stop
+	if not EventHandler.makeBee(jellyAmounts):
+		return
+	
+	var beeCost = EventHandler.costOfBee(jellyAmounts)
+	
+	
+	newBeeStats = BeeData.new()
+	newBeeStats.jellyStatModification(jellyAmounts)
+	
+	currentCellTask = CellTask.instantiate()
+	currentCellTask.taskHasFinished.connect(currentTaskFinished)
+	
+	currentCellTask.setTaskType(NurseTask.TaskTypes.TendToBrood, Vector4.ZERO, beeCost)
+	
+	add_child(currentCellTask)
+	
+	$BeeCanSpawn.start(10)
+
+
+func cancelBee():
+	cancelCurrentTask()
+
+
+func _on_bee_can_spawn_timeout() -> void:
+	progressBeeSpawn()
+
+func progressBeeSpawn():
+	if canSpawnBee:
+		EventHandler.beeGoesToNurse.emit(newBeeStats, global_position)
+	else:
+		canSpawnBee = true
+
 #endregion

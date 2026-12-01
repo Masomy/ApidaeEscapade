@@ -58,6 +58,10 @@ collision_layer = 9
 collision_mask = 8
 script = ExtResource("1_u54ya")
 
+[node name="BeeCanSpawn" type="Timer" parent="." unique_id=967028853]
+wait_time = 10.0
+one_shot = true
+
 [node name="CellStateSprite" type="AnimatedSprite2D" parent="." unique_id=1774881919]
 sprite_frames = SubResource("SpriteFrames_50wlh")
 
@@ -84,4 +88,5 @@ wait_time = 5.0
 
 [connection signal="mouse_entered" from="." to="." method="_on_mouse_entered"]
 [connection signal="mouse_exited" from="." to="." method="_on_mouse_exited"]
+[connection signal="timeout" from="BeeCanSpawn" to="." method="_on_bee_can_spawn_timeout"]
 [connection signal="timeout" from="UpdateTemperatureTimer" to="." method="_on_update_temperature_timer_timeout"]

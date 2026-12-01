@@ -418,7 +418,7 @@ func updateExpedition(markerNumber: String, markerPosition: Vector2, gatheringPe
 		gatheringRatePercentage = gatheringPercentage
 		initialExpeditionTravel = true
 
-func changeExpeditionGroup(newBeeGroup):
+func changeExpeditionGroup(newBeeGroup: String):
 	# Needs to change which group it is apart of. 
 	# Involves updating the beeSelectionGroup, its expeditionPosition,
 	# and reassigning all resource node priorities relative to the new expedition

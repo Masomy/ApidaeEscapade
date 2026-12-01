@@ -6,7 +6,7 @@ extends Node2D
 # 											 Resource Gathering Rate Percentage]
 var expeditionMarkers: Dictionary[String, Array] = {}
 
-var selectedExpeditionMarker: String = "zzzzzzzzzzzzzzzzzzzzzz"
+var selectedExpeditionMarker: String = "0"
 
 const DefaultResourceGatheringPercentage = Vector4(.5, .1, .3, .1)
 # Protected Groups

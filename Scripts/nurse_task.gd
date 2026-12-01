@@ -16,9 +16,12 @@ var taskPriority: float = 0
 @export var completionTaskPoints: float = 10
 var currentTaskPoints: float = 0
 
-# Stats used for the RefinedResources Type
-var rawResourceRefinementCost = Vector4.ZERO
-var refinedResourcesGained = Vector3.ZERO
+# Stats used for keeping track of costs
+var rawResourceCost: Vector4 = Vector4.ZERO
+var refinedResourceCost: Vector3 = Vector3.ZERO
+
+# Stats used for refining resources
+var refinedResourcesGained: Vector3 = Vector3.ZERO
 
 
 signal taskHasFinished(finishedTaskType: TaskTypes)
@@ -65,10 +68,11 @@ func _on_body_entered(body: Node2D) -> void:
 			if superDebug and beeEnteredDebug:
 				print("Bee can't contribute :(")
 			body.setState(Nurse.NurseStates.NearbyRandomPosition, "Bee at task and can't contribute")
-		print("____________________________________")
+		if superDebug and beeEnteredDebug:
+			print("____________________________________")
 
 
-func setTaskType(newTaskType: TaskTypes, rawResourceCost=Vector4.ZERO, refinedGain=Vector3.ZERO):
+func setTaskType(newTaskType: TaskTypes, newRawCost:=Vector4.ZERO, newRefinedCost:=Vector3.ZERO, refinedGain:=Vector3.ZERO):
 	taskType = newTaskType
 	match taskType:
 		TaskTypes.RefineResources:
@@ -77,12 +81,18 @@ func setTaskType(newTaskType: TaskTypes, rawResourceCost=Vector4.ZERO, refinedGa
 			completionTaskPoints = 300
 		TaskTypes.BuildCell:
 			completionTaskPoints = 150
-	rawResourceRefinementCost = rawResourceCost
+	rawResourceCost = newRawCost
+	refinedResourceCost = newRefinedCost
 	refinedResourcesGained = refinedGain
 
 
 func taskCompleted():
 	taskHasFinished.emit(taskType)
+	queue_free()
+
+
+func cancel():
+	EventHandler.gainResources(rawResourceCost, refinedResourceCost)
 	queue_free()
 
 
