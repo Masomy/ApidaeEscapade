@@ -107,3 +107,10 @@ func recalculateCenter():
 
 func inactiveCameraView():
 	$Camera2D.inactiveCameraView(Vector2.ZERO, Vector2(.25, .25))
+
+
+func _on_area_2d_body_entered(body: Node2D) -> void:
+	if body.is_in_group("Bee"):
+		print("Made it to here body")
+		EventHandler.beeGoesToForage.emit(body.beeStats)
+		body.beeGoesOutToForage()

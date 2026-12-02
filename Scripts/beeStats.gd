@@ -8,7 +8,7 @@ class_name BeeData
 @export var beeName: String
 # Selection Group 0 is the standard forage selection group set to the hive
 # All other selection groups are away from the hive
-var beeSelectionGroup: String = "0"
+var beeSelectionGroup: String = ExpeditionHandler.HiveDefault
 
 
 # Simulation Stats
@@ -78,6 +78,10 @@ var rawResources: Vector4 = Vector4.ZERO
 #region Foraging Specifics
 @export var homeHivePosition: Vector2 = Vector2.ZERO
 
+# Gathering Rate Percentage should always sum to 1,
+# Determined by bee selection group
+var gatheringRatePercentage: Vector4 = Vector4(.5, .1, .3, .1)
+var expeditionPosition: Vector2 = Vector2.ZERO
 #endregion
 
 

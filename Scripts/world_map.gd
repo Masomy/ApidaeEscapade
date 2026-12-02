@@ -14,9 +14,6 @@ var beeCount: int = 0
 func _ready():
 	spawnBees(startingBees)
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta):
-	pass
 
 func spawnBees(numBees):
 	for x in range(numBees):
@@ -24,7 +21,9 @@ func spawnBees(numBees):
 		beeCount += 1
 		currentBee.beeStats.homeHivePosition = $WorldMapHive.position
 		currentBee.beeStats.beeName = "Bee %d" % beeCount
+		currentBee.beeStats.beeSelectionGroup = ExpeditionHandler.WorldDefault
 		self.add_child(currentBee)
+
 
 func inactiveCameraView():
 	$Camera2D.inactiveCameraView(Vector2.ZERO, Vector2(.25, .25))

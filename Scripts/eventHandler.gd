@@ -2,42 +2,52 @@ extends Node
 
 var superDebug = false
 
+#region signals
 # These are signals that need to be passed between different views.
+
 # Signal between the expedition marker telling the bee the marker 
 # position changed
+@warning_ignore("unused_signal")
 signal expeditionMarkerUpdated(expeditionGroup: String, markerPosition: Vector2, gatheringRate: Vector4)
 # Signal between the bee and expedition marker asking for a position
 # of an expedition marker
+@warning_ignore("unused_signal")
 signal beeGroupChanged(beeGroupNumber: String)
 # Signal between the World Map Hive to the Gameport to deposit
 # resources
+@warning_ignore("unused_signal")
 signal beeDepositedResources(beeBody)
 
 
 # Both of these signals are used to make bees in their respective worlds.
+@warning_ignore("unused_signal")
 signal beeGoesToNurse(beeStats: BeeData, beePosition: Vector2)
+@warning_ignore("unused_signal")
 signal beeGoesToForage(beeStats: BeeData)
 
 # Signal between the resource node and resource node generator (and maybe bees in future)
 # that says a resource node at this position has died
 # signal resourceNodeDied(nodePosition)
+@warning_ignore("unused_signal")
 signal hiveCellStorageChanged(amountChanged)
 
 signal hiveCellSelected(cellType)
 
-
-
+@warning_ignore("unused_signal")
 signal requestGlobalTemperature(entity)
+#endregion
 
+#region Enums
 # Mouse Mode is meant to only be updated from the UI elements. No game elements
 # should be setting mouse mode.
 enum MouseModes {Expedition, Menu, BuildMode, SelectionMode}
 enum ActiveScenes {WorldMap, HiveMap}
 enum Buildings {Honey, Brood, Padding, Delete, None}
 enum BeeJelly {Dandelion, Lavender, Poppy, Allium}
+#endregion
 
-
-const BuildingInformation = {
+#region Types to costs
+var BuildingInformation = {
 	# Building Enum: rawResourceCost, refinedResourceCost
 	Buildings.Honey: [Vector4(0, 0, 0, 0), Vector3(50, 0, 10)],
 	Buildings.Brood: [Vector4(0, 0, 0, 0), Vector3(50, 0, 25)],
@@ -46,27 +56,42 @@ const BuildingInformation = {
 	Buildings.None: [Vector4(0, 0, 0, 0), Vector3(0, 0, 0)]
 }
 
-
-const BeeJellyCost = {
+var BeeJellyCost = {
 	# Refined Resources
 	BeeJelly.Dandelion: Vector3(2, 2, 1),
 	BeeJelly.Lavender:  Vector3(2, 1, 1),
 	BeeJelly.Poppy: 	Vector3(2, 2, 1),
 	BeeJelly.Allium: 	Vector3(2, 0, 2)
 }
-# Refined Resources
-const BaseBeeCost = Vector3(100,50,5)
+
+var RefinedResourceCost = {
+	# 1 of given resource = Amount of raw resources
+	"Honey": Vector4(2,0,0,0),
+	"Bee Bread": Vector4(1, 0, 2, 0),
+	"Propolis": Vector4(1, 1, 1, 2),
+}
+#endregion
+
+#region Task Related Variables
+# Refinement Vars/consts
+const BaseRefinementRatio := Vector3(5,3,2) # Refinement ratio: Honey, Bee Bread, Propolis
+var currentRefinementRatio := BaseRefinementRatio
+
+const MaxRefinementOutput : int = 25
+
+const BaseBeeCost := Vector3(100,50,5) # Base Bee Cost in Refined Resources
+
 
 const BuildingRefundAmount: float = .5
-const BeeRefundAmount: float = 1
+var selectedBuilding: Buildings = Buildings.None
+
+var selectedHiveCell: HiveCell = null
+#endregion
 
 var currentMouseMode: MouseModes = MouseModes.Expedition
-var selectedBuilding = Buildings.None
-
 var hiveMapActive: bool = false
 var worldMapActive: bool = true
 
-var selectedHiveCell: HiveCell = null
 
 #region Resource Variables
 # Nectar, Water, Pollen, Plant Resin
@@ -122,7 +147,7 @@ func setActiveScene(activeScene: ActiveScenes):
 #endregion
 
 #region Resource Handling
-#region Overall Resource Handling
+#region External Sources Resource Handling
 func beeDeposited(beeBody):
 	var addedRawResources = beeBody.depositResourceAmount()
 	
@@ -154,16 +179,18 @@ func updateMaxResources(amountChanged):
 	
 	if superDebug:
 		print("After: ", maxResources)
+#endregion
 
+#region Display resource handling
 func getTotalStoredResources():
 	return currentRawResources.dot(Vector4.ONE) + currentRefinedResources.dot(Vector3.ONE)
-#endregion
 
 func getResourceLabelInformation():
 	return [Vector4(currentRawResources), Vector3(currentRefinedResources), 
 			getTotalStoredResources(), maxResources]
+#endregion
 
-
+#region General Purpose internal resource handling
 func hasResources(rawResources=Vector4.ZERO, refinedResources=Vector3.ZERO) -> bool:
 	var rawAfterCost = currentRawResources - rawResources
 	
@@ -191,7 +218,7 @@ func spendResources(rawResources=Vector4.ZERO, refinedResources=Vector3.ZERO) ->
 func gainResources(rawResources: Vector4= Vector4.ZERO, refinedResources: Vector3= Vector3.ZERO):
 	currentRawResources += rawResources
 	currentRefinedResources += refinedResources
-
+#endregion
 
 #region Bee Making Resource Functions
 func costOfBee(jellyAmounts: Vector4) -> Vector3:
@@ -238,6 +265,35 @@ func buildingPartialRefund(refundedBuilding: Buildings):
 	var specificBuildingInformation = BuildingInformation[refundedBuilding]
 	currentRawResources += specificBuildingInformation[0] * BuildingRefundAmount
 	currentRefinedResources += specificBuildingInformation[1] * BuildingRefundAmount
+#endregion
+
+#region Resource Refinement functions
+func refineCurrentRefinementRatio():
+	var amountRefined: Vector3 = currentRefinementRatio.normalized() * MaxRefinementOutput
+	var honeyCost = amountRefined[0] * RefinedResourceCost["Honey"]
+	var beeBreadCost = amountRefined[1] * RefinedResourceCost["Bee Bread"]
+	var propolisCost = amountRefined[2] * RefinedResourceCost["Propolis"]
+	
+	# Refinement order is based on the reverse of which resource is most likely to get stuck first
+	# Aka which resource is dependent on the most types of raw resources
+	
+	# Note: You can make each of these functions smarter by including in the else
+	# statements the reduced amount of resources you could make
+	if hasResources(honeyCost):
+		spendResources(honeyCost)
+		currentRefinedResources[0] += amountRefined[0]
+	else:
+		return
+
+	if hasResources(beeBreadCost):
+		spendResources(beeBreadCost)
+		currentRefinedResources[1] += amountRefined[1]
+	else:
+		return
+		
+	if hasResources(propolisCost):
+		spendResources(propolisCost)
+		currentRefinedResources[2] += amountRefined[2]
 #endregion
 
 #endregion

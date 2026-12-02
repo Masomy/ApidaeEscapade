@@ -8,7 +8,7 @@ func _ready():
 func _on_body_entered(body):
 	if body.is_in_group("Bee"):
 		if body.currentState == Forager.BeeForagingStates.GoIntoHive:
-			EventHandler.beeGoesToNurse.emit(body.beeStats, Vector2.ZERO)
+			EventHandler.beeGoesToNurse.emit(body.beeStats, Vector2(1000, 500))
 			body.beeGoesIntoTheHive()
 		else: 
 			EventHandler.beeDepositedResources.emit(body)

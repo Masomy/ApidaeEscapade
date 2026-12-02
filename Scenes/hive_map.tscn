@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" uid="uid://brfmypjbq5570" path="res://Scenes/hive_cell.tscn" id="2_30joq"]
 [ext_resource type="Script" uid="uid://4jendgqpx8tb" path="res://Scripts/WorldMapCamera.gd" id="3_csmxh"]
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_b40df"]
+radius = 34.058773
+
 [node name="HiveMap" type="Node2D" unique_id=1932195018]
 script = ExtResource("1_kh32m")
 hiveCell = ExtResource("2_30joq")
@@ -20,3 +23,12 @@ limit_right = 2856
 limit_bottom = 2168
 script = ExtResource("3_csmxh")
 maxZoomOut = 0.47
+
+[node name="Area2D" type="Area2D" parent="." unique_id=1296418492]
+position = Vector2(1000, 500)
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1211020674]
+shape = SubResource("CircleShape2D_b40df")
+
+[connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]

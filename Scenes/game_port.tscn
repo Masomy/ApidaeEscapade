@@ -50,39 +50,37 @@ color = Color(0.96, 0.62399995, 0, 1)
 layout_mode = 1
 offset_left = 5.0
 offset_top = 5.0
-offset_right = 1635.0
+offset_right = 1594.0
 offset_bottom = 255.0
 size_flags_horizontal = 0
 size_flags_vertical = 8
 
-[node name="PanelContainer" type="PanelContainer" parent="Main Scene/VBoxContainer/ColorRect/Controls Container" unique_id=1243186840]
+[node name="MinimapContainer" type="PanelContainer" parent="Main Scene/VBoxContainer/ColorRect/Controls Container" unique_id=1243186840]
 layout_mode = 2
 
-[node name="Minimap Container" type="SubViewportContainer" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer" unique_id=2000093229]
+[node name="Minimap Container" type="SubViewportContainer" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/MinimapContainer" unique_id=2000093229]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 offset_transform_position = Vector2(5, -5)
 offset_transform_visual_only = false
 
-[node name="InactiveMap" type="SubViewport" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer/Minimap Container" unique_id=312482702]
+[node name="InactiveMap" type="SubViewport" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/MinimapContainer/Minimap Container" unique_id=312482702]
 unique_name_in_owner = true
 handle_input_locally = false
 gui_disable_input = true
 size = Vector2i(250, 250)
 render_target_update_mode = 4
 
-[node name="HiveMap" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer/Minimap Container/InactiveMap" unique_id=932400036 instance=ExtResource("3_ugmu1")]
+[node name="HiveMap" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/MinimapContainer/Minimap Container/InactiveMap" unique_id=932400036 instance=ExtResource("3_ugmu1")]
 
-[node name="ChangeScenes" type="TextureButton" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer" unique_id=2048796434]
+[node name="ChangeScenes" type="TextureButton" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/MinimapContainer" unique_id=2048796434]
 layout_mode = 2
 
-[node name="PanelContainer2" type="PanelContainer" parent="Main Scene/VBoxContainer/ColorRect/Controls Container" unique_id=855225536]
-visible = false
-custom_minimum_size = Vector2(0, 250)
+[node name="Show Bees Container" type="ScrollContainer" parent="Main Scene/VBoxContainer/ColorRect/Controls Container" unique_id=1750014740]
 layout_mode = 2
 
-[node name="ItemList" type="ItemList" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer2" unique_id=546951726]
+[node name="VBoxContainer" type="VBoxContainer" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/Show Bees Container" unique_id=764997909]
 layout_mode = 2
 
 [node name="MainControlPanel" type="PanelContainer" parent="Main Scene/VBoxContainer/ColorRect" unique_id=1703352968]
@@ -317,7 +315,7 @@ layout_mode = 2
 horizontal_alignment = 2
 autowrap_mode = 2
 
-[connection signal="pressed" from="Main Scene/VBoxContainer/ColorRect/Controls Container/PanelContainer/ChangeScenes" to="." method="changeMainScenes"]
+[connection signal="pressed" from="Main Scene/VBoxContainer/ColorRect/Controls Container/MinimapContainer/ChangeScenes" to="." method="changeMainScenes"]
 [connection signal="empty_clicked" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/HBoxContainer/BuildPanel" to="." method="_on_build_panel_empty_clicked"]
 [connection signal="item_selected" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/HBoxContainer/BuildPanel" to="." method="_on_build_panel_item_selected"]
 [connection signal="value_changed" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer/DandelionInput" to="." method="_on_dandelion_input_value_changed"]

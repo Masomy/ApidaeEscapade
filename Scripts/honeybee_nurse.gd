@@ -7,7 +7,7 @@ const selectPositionDebug = false
 const taskDetectionDebug = false
 
 
-enum  NurseStates {Default, RandomPosition, TaskPosition, NearbyRandomPosition}
+enum  NurseStates {Default, RandomPosition, TaskPosition, NearbyRandomPosition, GoForage}
 
 var beeStats: BeeData = BeeData.new()
 
@@ -26,6 +26,8 @@ const targetDistanceThreshold: int = 1
 var currentSearchRadius = beeStats.getStartingSearchRadius() / 2
 
 # Movement Necesities
+const ExitHivePosition := Vector2(1000, 500)
+
 var currentRotation: float = 0
 var targetRotation: float = 0
 var targetPosition: Vector2 = Vector2.ZERO
@@ -38,6 +40,7 @@ var taskPositions: Dictionary = {}
 
 func _ready():
 	$TaskDetection.scale = Vector2(beeStats.getResourceDetectionRadius(), beeStats.getResourceDetectionRadius())
+	EventHandler.expeditionMarkerUpdated.connect(updateExpedition)
 
 
 func _process(delta):
@@ -51,7 +54,6 @@ func _process(delta):
 	currentTaskPoints = clamp(currentTaskPoints, 0, beeStats.getMaxTaskPoints())
 	canContributeToTask = currentTaskPoints > MinimumTaskPointsToContributeToTask
 
-	
 	# State for target position
 	#region AI handling
 	match currentState:
@@ -63,10 +65,15 @@ func _process(delta):
 			selectNextTask()
 		NurseStates.NearbyRandomPosition:
 			selectNewSearchPosition(150)
-			
+		NurseStates.GoForage:
+			targetPosition = ExitHivePosition
 	#endregion
 	
 	crawlingMovement(delta)
+	
+	if Input.is_action_just_pressed("reset"):
+		print("Reseting")
+		changeExpeditionGroup("0")
 
 
 func crawlingMovement(delta):
@@ -169,16 +176,18 @@ func setState(nextState: NurseStates, reason=""):
 
 	# Put in logic for valid state changes
 	# Unsucessful State change
-	# pass
-	# Successful state change
-	currentState = nextState
-	if superDebug and stateDebug:
-		print("Successful state Change!")
-		
-		
+	if currentState == NurseStates.GoForage:
+		if superDebug and stateDebug:
+			print("Successful state Rejected!\nGoing to Forage")
+	else:
+		# Successful state change
+		currentState = nextState
+		if superDebug and stateDebug:
+			print("Successful state Change!")
+	
 	if superDebug and stateDebug:
 		print("____________________________________")
-		
+
 
 func deathEffects():
 	queue_free()
@@ -198,3 +207,27 @@ func _on_no_task_found_timeout() -> void:
 	
 	setState(NurseStates.TaskPosition, "no task found")
 	resetNoTaskFound()
+
+
+#region Expedition Group
+func updateExpedition(markerNumber: String, markerPosition: Vector2, gatheringPercentage: Vector4):
+	if markerNumber == beeStats.beeSelectionGroup:
+		beeStats.expeditionPosition = markerPosition
+		beeStats.gatheringRatePercentage = gatheringPercentage
+
+
+func changeExpeditionGroup(newBeeGroup: String):
+	# Needs to change which group it is apart of. 
+	# Involves updating the beeSelectionGroup, its expeditionPosition,
+	# and reassigning all resource node priorities relative to the new expedition
+	# position
+	if newBeeGroup == ExpeditionHandler.HiveDefault:
+		return
+	
+	setState(NurseStates.GoForage, "Going to forage")
+	beeStats.beeSelectionGroup = newBeeGroup
+	EventHandler.beeGroupChanged.emit(newBeeGroup)
+#endregion
+
+func beeGoesOutToForage():
+	queue_free()

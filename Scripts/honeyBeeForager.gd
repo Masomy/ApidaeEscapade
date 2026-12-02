@@ -21,13 +21,9 @@ enum BeeForagingStates {
 
 
 # State Machine
-var currentState = 0
+var currentState: BeeForagingStates = BeeForagingStates.DefaultState
 
 var beeStats: BeeData = BeeData.new()
-
-# Gathering Rate Percentage should always sum to 1,
-# Determined by bee selection group
-var gatheringRatePercentage: Vector4 = Vector4(.5, .1, .3, .1)
 
 
 # What percentage of resources the bee should return home at.
@@ -37,13 +33,12 @@ const fullThreshold: float = 0.8
 var canGather = true
 # Travel to expedition determiens whether the bee is doing passive foraging or 
 # is going to an expedition point. Will be controlled by a UI in the future.
-var initialExpeditionTravel = false
+var initialExpeditionTravel = true
 
 var currentSearchRadius = beeStats.getStartingSearchRadius()
 
 # Different Positions
 @export var homeHivePosition: Vector2
-var expeditionPosition: Vector2
 var resourceNodePositions: Dictionary = {}
 
 const targetDistanceThreshold: int = 125
@@ -59,6 +54,7 @@ func _ready():
 	set_state(BeeForagingStates.SelectRandomSearchPosition, "Spawned In")
 	$FlowerDetection.scale = Vector2(beeStats.getResourceDetectionRadius(), beeStats.getResourceDetectionRadius())
 	EventHandler.expeditionMarkerUpdated.connect(updateExpedition)
+	
 	
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
@@ -79,11 +75,11 @@ func _process(delta):
 			targetPosition = homeHivePosition
 		BeeForagingStates.SelectRandomSearchPosition: # Go to a new random location.
 			# If in expedition mode do it from the expedition position, otherwise the hive location
-			select_new_search_position(currentSearchRadius, expeditionPosition)
+			select_new_search_position(currentSearchRadius, beeStats.expeditionPosition)
 		BeeForagingStates.SelectBestFlowerPosition: # Selecting best flower location
 			select_resource_node_target()
 		BeeForagingStates.ReturnToExpedition: # Go to assigned expedition marker
-			targetPosition = expeditionPosition
+			targetPosition = beeStats.expeditionPosition
 			# End traveling to marker if within 50 pixels
 			
 		
@@ -108,6 +104,7 @@ func _process(delta):
 		print("Turn Radius: ", beeStats.getTurnRadius()* delta)
 		print("__________________________________________")
 	#end region
+	
 
 func updateMovement(delta):
 		# Update rotation of the bee
@@ -147,7 +144,7 @@ func gather_resources(offeredResources: Vector4, resourcePosition: Vector2):
 	if resourceNodePositions.has(resourcePosition):
 		resourceNodePositions[resourcePosition] -= assignResourcePriority(offeredResources)
 	
-	var resourcesToBeGathered = gatheringRatePercentage * beeStats.getGatheringRateScalar()
+	var resourcesToBeGathered = beeStats.gatheringRatePercentage * beeStats.getGatheringRateScalar()
 	var rawResources = beeStats.rawResources
 	
 	if superDebug and gatherResourcesDebug:
@@ -325,7 +322,7 @@ func assignDistancePriority(resourcePosition: Vector2):
 	# 20 Seconds is the farthest to travel for resources, 20 distance = 0 priority
 	# 0 Seconds is the best, 0 distance = 5 priority
 	var maxTravelDistance = 20
-	var travelSeconds = (resourcePosition-expeditionPosition).length() / beeStats.getMovementSpeed()
+	var travelSeconds = (resourcePosition-beeStats.expeditionPosition).length() / beeStats.getMovementSpeed()
 	var travelPriority = maxTravelDistance - travelSeconds
 	travelPriority = clamp(remap(travelPriority, 0, 20, 0, 5), 0, 5)
 	return travelPriority
@@ -353,7 +350,7 @@ func reset_no_flowers_timer():
 	$NoFlowersFound.start(2)
 	
 ## Attempt to set the state of the bee
-func set_state(state: int, reason=""):
+func set_state(state: BeeForagingStates, reason=""):
 	if superDebug and stateDebugging:
 		print("____________________________________")
 		print("Bee: ", beeStats.beeName)
@@ -375,7 +372,7 @@ func set_state(state: int, reason=""):
 
 ## Called when a state that must finish has finished.
 func reset_state(reason=""):
-	currentState=0
+	currentState=BeeForagingStates.DefaultState
 	if superDebug and stateDebugging and reason != "":
 		print("Reset State Reason: ", reason)
 
@@ -384,7 +381,6 @@ func deathEffects():
 	
 func beeGoesIntoTheHive():
 	EventHandler.beeDeposited(self)
-	print("Final Bee Gives")
 	queue_free()
 
 func getStats():
@@ -414,19 +410,24 @@ func giveResources(resourcesGiven: Vector4):
 func updateExpedition(markerNumber: String, markerPosition: Vector2, gatheringPercentage: Vector4):
 	if markerNumber == beeStats.beeSelectionGroup:
 		reassignPriorities(markerPosition)
-		expeditionPosition = markerPosition
-		gatheringRatePercentage = gatheringPercentage
+		beeStats.expeditionPosition = markerPosition
+		beeStats.gatheringRatePercentage = gatheringPercentage
 		initialExpeditionTravel = true
+
 
 func changeExpeditionGroup(newBeeGroup: String):
 	# Needs to change which group it is apart of. 
 	# Involves updating the beeSelectionGroup, its expeditionPosition,
 	# and reassigning all resource node priorities relative to the new expedition
 	# position
+	if newBeeGroup == ExpeditionHandler.HiveDefault:
+		set_state(BeeForagingStates.GoIntoHive, "Expedition Group now is nursing")
+	
+	beeStats.beeSelectionGroup = newBeeGroup
 	EventHandler.beeGroupChanged.emit(newBeeGroup)
 
 func reassignPriorities(nextExpeditionPosition):
 	for key in resourceNodePositions.keys():
-		resourceNodePositions[key] -= assignDistancePriority(expeditionPosition)
+		resourceNodePositions[key] -= assignDistancePriority(beeStats.expeditionPosition)
 		resourceNodePositions[key] += assignDistancePriority(nextExpeditionPosition)
 #endregion

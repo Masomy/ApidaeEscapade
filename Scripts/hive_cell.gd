@@ -7,12 +7,12 @@ const animationDebug = false
 
 var cellName: String = ""
 
-var currentState: CellState = CellState.Empty
-var upcomingState: CellState = currentState
-
 signal stateChanged(cellPosition, activated)
 
 #region Cell States
+var currentState: CellState = CellState.Empty
+var upcomingState: CellState = currentState
+
 enum CellState {
 	Empty,
 	Honey,
@@ -49,23 +49,35 @@ var currentStorageCapacity = 0
 var isActiveCell: bool = false
 #endregion
 
-const CellTask: PackedScene = preload("res://Scenes/nurseTask.tscn")
-var currentCellTask: NurseTask
-
-
+# Temperature variables
 var currentTemperature: float = 0
 const UpdateTemperatureTime: float = 5
 
+# Input variables
 var mouseIsHovering: bool = false
-var ableToBuild: bool = false
-var waitingToBuild: bool = false
+
+# Indicator variables
+var isSelected:bool = false
 var buildingSpriteIsVisible: bool = false
 var visibleBuildingSpriteFrame: int = 2
 const selectedBuildingSpriteFrame: int = 3
-var isSelected:bool = false
 
+# Cell Task
+const CellTask: PackedScene = preload("res://Scenes/nurseTask.tscn")
+var currentCellTask: NurseTask
+
+#Brood Task variables
 var canSpawnBee: bool = false
 var newBeeStats: BeeData = null
+
+# Build Task Variables
+var ableToBuild: bool = false
+var waitingToBuild: bool = false
+
+# Refinement Task Variables
+var ableToRefine = false
+const RefinementTaskMinTime = 10
+const RefinementTaskMaxTime = 30
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
@@ -158,6 +170,12 @@ func setState(state: CellState, reason=""):
 	updateStateStats(state)
 	stateChanged.emit(position, currentState != CellState.Empty)
 	
+	if currentState == CellState.Honey:
+		ableToRefine = true
+	else:
+		ableToRefine = false
+	startRefinementTimer()
+	
 	waitingToBuild = false
 	buildingSpriteIsVisible = false
 	$buildingSprite.visible = false
@@ -174,6 +192,7 @@ func requestStateChange(state: CellState):
 	if superDebug and stateDebug:
 		print("State Change Requested!")
 		
+	# Interrupt the current task to change state
 	if currentCellTask != null:
 		currentCellTask.cancel()
 	
@@ -208,6 +227,7 @@ func updateStateStats(state: CellState):
 	updateStateSprite(currentCellStats[3])
 
 
+#region Animation Fuctions
 func updateStateSprite(spriteFrame: int, reason=""):
 	if superDebug and animationDebug:
 		print("__________________________________________")
@@ -234,8 +254,20 @@ func updateBuildingSprite(spriteFrame, reason="", buildingSpriteVisibility=false
 		$buildingSprite.visible = true
 		visibleBuildingSpriteFrame = spriteFrame
 	$buildingSprite.set_frame(spriteFrame)
-
 	
+
+func selectCell():
+	isSelected = true
+	
+	
+func deselectCell():
+	$buildingSprite.visible = buildingSpriteIsVisible
+	if buildingSpriteIsVisible:
+		updateBuildingSprite(visibleBuildingSpriteFrame)
+	isSelected = false
+#endregion
+
+#region State Validation Functions
 func validStateChange(nextState: CellState) -> bool:
 	# A state of empty to not empty is valid
 	if currentState == CellState.Empty and nextState != currentState:
@@ -247,45 +279,6 @@ func validStateChange(nextState: CellState) -> bool:
 	# Any other change is invalid
 	return false
 	
-	
-func selectCell():
-	isSelected = true
-	
-	
-	
-func deselectCell():
-	$buildingSprite.visible = buildingSpriteIsVisible
-	if buildingSpriteIsVisible:
-		updateBuildingSprite(visibleBuildingSpriteFrame)
-	isSelected = false
-#endregion
-
-
-func currentTaskFinished(taskType: NurseTask.TaskTypes):
-	match taskType:
-		NurseTask.TaskTypes.BuildCell:
-			setState(upcomingState, "Build Task Finished")
-		NurseTask.TaskTypes.TendToBrood:
-			progressBeeSpawn()
-			
-			
-
-
-func cancelCurrentTask():
-	if currentCellTask == null:
-		return
-	var currentTaskType = currentCellTask.taskType
-	match currentTaskType:
-		NurseTask.TaskTypes.BuildCell:
-			upcomingState = currentState
-			setState(currentState, "Task type cancelled")
-		NurseTask.TaskTypes.TendToBrood:
-			$BeeCanSpawn.stop()
-			canSpawnBee = false
-	
-	currentCellTask.cancel()
-
-
 func isAbleToBuild() -> bool:
 	ableToBuild = false
 	
@@ -315,40 +308,59 @@ func isAbleToBuild() -> bool:
 				break
 	
 	return ableToBuild
-	
-
-
-func getNeighborCells():
-	$TemperatureCircle/TempCircleCollision.disabled = false
-	var nearbyThings = $TemperatureCircle.get_overlapping_areas()
-	$TemperatureCircle/TempCircleCollision.disabled = true
-
-	var neighborCells = []
-	for thing in nearbyThings:
-		if thing.is_in_group("HiveCell"): 
-			neighborCells.append(thing)
-	return neighborCells
-
-#region temperature control
-func getSetToGlobaltemperature():
-	EventHandler.RequestGlobalTemperature.emit(self)
-
-# Used by the game port to set the temperature
-func setTemperature(temperature):
-	currentTemperature = temperature
-	
-func updateTemperature():
-	match currentState:
-		0: getSetToGlobaltemperature()
-
-func resetTemperatureTimer():
-	$UpdateTemperatureTimer.start(UpdateTemperatureTime)
-
-func _on_update_temperature_timer_timeout():
-	pass # Replace with function body.
-	
+#endregion
 #endregion
 
+#region Task Management
+func currentTaskFinished(taskType: NurseTask.TaskTypes):
+	match taskType:
+		NurseTask.TaskTypes.BuildCell:
+			setState(upcomingState, "Build Task Finished")
+		NurseTask.TaskTypes.TendToBrood:
+			progressBeeSpawn()
+		NurseTask.TaskTypes.RefineResources:
+			EventHandler.refineCurrentRefinementRatio()
+			
+			
+
+
+func cancelCurrentTask():
+	if currentCellTask == null:
+		return
+	var currentTaskType = currentCellTask.taskType
+	match currentTaskType:
+		NurseTask.TaskTypes.BuildCell:
+			upcomingState = currentState
+			setState(currentState, "Task type cancelled")
+		NurseTask.TaskTypes.TendToBrood:
+			$BeeCanSpawn.stop()
+			canSpawnBee = false
+	
+	currentCellTask.cancel()
+	
+	
+#region Refinement Task Management
+func startRefinementTimer():
+	if not ableToRefine:
+		return
+	
+	var randomTime = randi_range(RefinementTaskMinTime, RefinementTaskMaxTime)
+	$SpawnRefinementTask.start(randomTime)
+
+func _on_spawn_refinement_task_timeout() -> void:
+	# This task should not overwrite other tasks going on
+	if currentCellTask != null:
+		return
+		
+	currentCellTask = CellTask.instantiate()
+	currentCellTask.taskHasFinished.connect(currentTaskFinished)
+	currentCellTask.setTaskType(NurseTask.TaskTypes.RefineResources)
+	add_child(currentCellTask)
+	
+	startRefinementTimer()
+
+#endregion
+	
 #region Brood Cell management
 func buildBee(jellyAmounts: Vector4):
 	# Check you don't have a task going on already
@@ -387,4 +399,38 @@ func progressBeeSpawn():
 		EventHandler.beeGoesToNurse.emit(newBeeStats, global_position)
 	else:
 		canSpawnBee = true
+#endregion	
+
+#endregion
+
+
+func getNeighborCells():
+	$TemperatureCircle/TempCircleCollision.disabled = false
+	var nearbyThings = $TemperatureCircle.get_overlapping_areas()
+	$TemperatureCircle/TempCircleCollision.disabled = true
+
+	var neighborCells = []
+	for thing in nearbyThings:
+		if thing.is_in_group("HiveCell"): 
+			neighborCells.append(thing)
+	return neighborCells
+
+#region temperature control
+func getSetToGlobaltemperature():
+	EventHandler.RequestGlobalTemperature.emit(self)
+
+# Used by the game port to set the temperature
+func setTemperature(temperature):
+	currentTemperature = temperature
+	
+func updateTemperature():
+	match currentState:
+		0: getSetToGlobaltemperature()
+
+func resetTemperatureTimer():
+	$UpdateTemperatureTimer.start(UpdateTemperatureTime)
+
+func _on_update_temperature_timer_timeout():
+	pass # Replace with function body.
+	
 #endregion

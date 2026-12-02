@@ -1,4 +1,5 @@
 extends Node2D
+class_name ExpeditionHandler
 
 @export var expeditionIndicator: PackedScene
 
@@ -17,7 +18,9 @@ const HiveDefault = "HiveDefault"
 func _ready():
 	EventHandler.beeGroupChanged.connect(assignBeeGroup)
 	addExpeditionMarker(WorldDefault)
+	addExpeditionMarker(HiveDefault)
 	expeditionMarkers[WorldDefault][1].setVisibility(false)
+	expeditionMarkers[HiveDefault][1].setVisibility(false)
 	
 
 func _unhandled_input(event: InputEvent) -> void:
