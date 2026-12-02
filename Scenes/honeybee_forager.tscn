@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dete0akt1qlm8" path="res://Scripts/honeyBeeForager.gd" id="1_tk7uh"]
 [ext_resource type="Texture2D" uid="uid://bsku0vqevkjcp" path="res://Images/HoneyBee.png" id="2_xucqk"]
+[ext_resource type="Texture2D" uid="uid://ds5uhn7gh0v2i" path="res://Images/BeeWing.png" id="3_v6lli"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_i6gea"]
 radius = 12.0
@@ -16,7 +17,7 @@ script = ExtResource("1_tk7uh")
 [node name="BeeBodyShape" type="CollisionShape2D" parent="." unique_id=1760472810]
 shape = SubResource("CapsuleShape2D_i6gea")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=696019709]
+[node name="BeeSprite" type="Sprite2D" parent="." unique_id=696019709]
 position = Vector2(-2, 1)
 texture = ExtResource("2_xucqk")
 
@@ -37,6 +38,17 @@ wait_time = 10.0
 autostart = true
 
 [node name="DeadFlower" type="Timer" parent="." unique_id=62089372]
+
+[node name="BeeWingLeft" type="Sprite2D" parent="." unique_id=573274802]
+position = Vector2(-3, -14)
+texture = ExtResource("3_v6lli")
+offset = Vector2(0, 15)
+
+[node name="BeeWingRight" type="Sprite2D" parent="." unique_id=208084273]
+position = Vector2(4, -13)
+texture = ExtResource("3_v6lli")
+offset = Vector2(0, 15)
+flip_h = true
 
 [connection signal="area_entered" from="FlowerDetection" to="." method="_on_flower_detection_area_entered"]
 [connection signal="timeout" from="GatherTimer" to="." method="_on_gather_timer_timeout"]

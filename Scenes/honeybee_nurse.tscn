@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bw2ppyl40h627"]
 
 [ext_resource type="Script" uid="uid://cpp8aokqg3u6b" path="res://Scripts/honeybee_nurse.gd" id="1_0mgoj"]
-[ext_resource type="Texture2D" uid="uid://bsku0vqevkjcp" path="res://Images/HoneyBee.png" id="1_sle8g"]
+[ext_resource type="Texture2D" uid="uid://cxhskgjan0vpx" path="res://Images/HoneyBeeInHive.png" id="2_0mgoj"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_i6gea"]
 radius = 12.0
@@ -18,7 +18,7 @@ shape = SubResource("CapsuleShape2D_i6gea")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=423044434]
 position = Vector2(-2, 1)
-texture = ExtResource("1_sle8g")
+texture = ExtResource("2_0mgoj")
 
 [node name="TaskDetection" type="Area2D" parent="." unique_id=130146656]
 collision_layer = 0

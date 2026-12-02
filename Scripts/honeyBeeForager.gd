@@ -19,6 +19,7 @@ enum BeeForagingStates {
 	GoIntoHive
 }
 
+var timePassed = 0
 
 # State Machine
 var currentState: BeeForagingStates = BeeForagingStates.DefaultState
@@ -61,6 +62,9 @@ func _process(delta):
 	beeStats.beeUpkeep(delta) # Reduce the longevity by 1 every second
 	if beeStats.currentLongevity <= 0:
 		deathEffects()
+	
+	timePassed += delta
+	beeWingFlaps()
 	
 	#region AI handling
 	match currentState:
@@ -431,3 +435,13 @@ func reassignPriorities(nextExpeditionPosition):
 		resourceNodePositions[key] -= assignDistancePriority(beeStats.expeditionPosition)
 		resourceNodePositions[key] += assignDistancePriority(nextExpeditionPosition)
 #endregion
+
+func beeWingFlaps():
+	const minRotation = -7
+	const maxRotation = 45
+	const BeeWingFlapsPerSecond = 30
+	const rightWingRotation = -1
+	
+	var wingRotation = fmod(timePassed* BeeWingFlapsPerSecond * 30, (maxRotation-minRotation)) - 7
+	$BeeWingLeft.rotation_degrees = wingRotation
+	$BeeWingRight.rotation_degrees = wingRotation * rightWingRotation
