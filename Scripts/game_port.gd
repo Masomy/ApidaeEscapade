@@ -18,26 +18,39 @@ const BuildPanelIndexToBuildingState = {
 
 
 # Bee types
-const beeForager: PackedScene = preload("res://Scenes/honeybee_forager.tscn")
-const beeNurse: PackedScene = preload("res://Scenes/honeybee_nurse.tscn")
+const BeeForager: PackedScene = preload("res://Scenes/honeybee_forager.tscn")
+const BeeNurse: PackedScene = preload("res://Scenes/honeybee_nurse.tscn")
 
 # Selected Jelly Amounts: Dandelion, Lavender, Poppy, Allium
 var selectedJellyAmounts: Vector4i = Vector4i.ZERO
+
+const BeeGroupDisplay: PackedScene = preload("res://Scenes/bee_group_display.tscn")
+var expeditionGroupDisplays: Dictionary[String, ExpeditionGroupDisplay] = {
+	
+}
+var beesByExpeditionGroup: Dictionary[String, Array] = {
+	ExpeditionHandler.HiveDefault: [],
+	ExpeditionHandler.WorldDefault: []
+}
+var beeNumber := 0
 
 func _init() -> void:
 	EventHandler.beeGoesToNurse.connect(buildBeeInHive)
 	EventHandler.beeGoesToForage.connect(buildBeeInWorld)
 
+
 func _ready():
-	buildBeeInHive(null, Vector2.ZERO)
 	EventHandler.hiveCellSelected.connect(selectProperHivePanel)
+	for x in range(40):
+			buildBeeInHive(null, Vector2.ZERO)
 	updateBeeResourceCostLabel()
-		
+	updateBeeDisplay()
+
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta):
 	updateLabels()
-
+	
 
 func updateLabels():
 	var updateText = "Nectar: %d, Water: %d, Pollen %d, Plant Resin: %d  "
@@ -50,17 +63,60 @@ func updateLabels():
 								refinedResources[2], labelInformation[2], labelInformation[3]]
 	$"%resourceLabel".text = updateText
 
+
+#region Manage Bees
+func addBeeToGroup(group: String, bee: Node):
+	if beesByExpeditionGroup.has(group):
+		beesByExpeditionGroup[group].append(bee)
+	else:
+		beesByExpeditionGroup[group] = [bee]
+
+
+func removeBeeFromGroup(group: String, bee: Node):
+	if beesByExpeditionGroup.has(group):
+		beesByExpeditionGroup[group].erase(bee)
+
+
+func changeBeeGroup(newGroup: String, bee: Node):
+	removeBeeFromGroup(bee.beeStats.beeSelectionGroup, bee)
+	addBeeToGroup(newGroup, bee)
+
+
+func beeBeingDespawned(bee: Node):
+	beesByExpeditionGroup[bee.beeStats.beeSelectionGroup].erase(bee)
+	updateBeeDisplay()
+
+
+#region Manage bee display
+## Resets the entire bee display instead of just adding a bee group
+# Also updates it visually 
+func updateBeeDisplay():
+	for expeditionGroup in beesByExpeditionGroup.keys():
+		if not expeditionGroupDisplays.has(expeditionGroup):
+			expeditionGroupDisplays[expeditionGroup] = BeeGroupDisplay.instantiate()
+			%BeeBoxContainer.add_child(expeditionGroupDisplays[expeditionGroup])
+			expeditionGroupDisplays[expeditionGroup].setLabel(expeditionGroup)
+			
+		expeditionGroupDisplays[expeditionGroup].replaceBeeGroup(beesByExpeditionGroup[expeditionGroup])
+
+#endregion
+#endregion
+
+
 #region Main Control Panel
 func setControlPanel(activeControls: ControlDisplay):
 	match activeControls:
 		ControlDisplay.Selection:
+			%BeeSelectionPanel.visible = true
 			%BuildPanel.visible = false
 			%MakeBeePanel.visible = false
 		ControlDisplay.BuildHiveCells:
 			%BuildPanel.visible = true
+			%BeeSelectionPanel.visible = false
 			%MakeBeePanel.visible = false
 		ControlDisplay.BuildBee:
 			%MakeBeePanel.visible = true
+			%BeeSelectionPanel.visible = false
 			%BuildPanel.visible = false
 
 
@@ -71,7 +127,51 @@ func selectProperHivePanel(selectedCellState: HiveCell.CellState):
 		_:
 			setControlPanel(ControlDisplay.BuildHiveCells) 
 	
+
+#region Bee Selection Panel
+func clearAllSelections():
+	for expeditionGroup in expeditionGroupDisplays.keys():
+		expeditionGroupDisplays[expeditionGroup].clearSelection()
+
+
+func _on_clear_selection_pressed() -> void:
+	clearAllSelections()
+
+
+func _on_add_bees_to_group_pressed() -> void:
+	var newGroup = %BeeSelectionPanel/MarginContainer/HBoxContainer/LineEdit.text
 	
+	for expeditionGroup in expeditionGroupDisplays.keys():
+		var selectedBees = expeditionGroupDisplays[expeditionGroup].getSelectedBees()
+		for bee in selectedBees:
+			changeBeeGroup(newGroup, bee)
+			bee.changeExpeditionGroup(newGroup, false)
+	
+	clearAllSelections()
+	updateBeeDisplay()
+	
+	EventHandler.beeGroupChanged.emit(newGroup)
+
+
+func _on_line_edit_text_changed(new_text: String) -> void:
+	EventHandler.newSelectedMarker.emit(new_text)
+	
+
+func updateResourceRatio(_value:float):
+	var group = %BeeSelectionPanel/MarginContainer/HBoxContainer/LineEdit.text
+	var nectar = %BeeSelectionPanel/MarginContainer4/GridContainer/NectarInput.value
+	var water = %BeeSelectionPanel/MarginContainer4/GridContainer/WaterInput.value
+	var pollen = %BeeSelectionPanel/MarginContainer4/GridContainer/PollenInput.value
+	var resin = %BeeSelectionPanel/MarginContainer4/GridContainer/ResinInput.value
+	EventHandler.newGatheringScalar.emit(group, Vector4(nectar, water, pollen, resin))
+
+
+#region Resource Ratio Input
+
+#endregion
+
+
+#endregion
 
 #region Build Panel
 func _on_build_panel_item_selected(index: int) -> void:
@@ -132,6 +232,7 @@ func _on_allium_input_value_changed(value: float) -> void:
 #endregion
 
 
+
 #endregion
 
 func changeMainScenes():
@@ -159,9 +260,17 @@ func changeMainScenes():
 
 #region Build Bees
 func buildBeeInHive(beeStats: BeeData, beePosition: Vector2):
-	var newBee: Nurse = beeNurse.instantiate()
+	var newBee: Nurse = BeeNurse.instantiate()
 	if beeStats != null:
 		newBee.beeStats = beeStats
+		
+	addBeeToGroup(newBee.beeStats.beeSelectionGroup, newBee)
+	newBee.beeBeingDespwaned.connect(beeBeingDespawned)
+		
+	if not newBee.beeStats.beeAccountedFor:
+		newBee.beeStats.beeAccountedFor = true
+		newBee.beeStats.beeName = "Bee %d" % beeNumber
+		beeNumber += 1
 	
 	var properMap
 	# If the world map is active then the hive map is the inactive map
@@ -176,9 +285,17 @@ func buildBeeInHive(beeStats: BeeData, beePosition: Vector2):
 
 
 func buildBeeInWorld(beeStats: BeeData):
-	var newBee: Forager = beeForager.instantiate()
+	var newBee: Forager = BeeForager.instantiate()
 	if beeStats != null:
 		newBee.beeStats = beeStats
+	
+	addBeeToGroup(newBee.beeStats.beeSelectionGroup, newBee)
+	newBee.beeBeingDespwaned.connect(beeBeingDespawned)
+	
+	if not newBee.beeStats.beeAccountedFor:
+		newBee.beeStats.beeAccountedFor = true
+		newBee.beeStats.beeName = "Bee %d" % beeNumber
+		beeNumber += 1
 	
 	var properMap
 	# If the world map is active then the world map is the active map
@@ -189,4 +306,6 @@ func buildBeeInWorld(beeStats: BeeData):
 	
 	newBee.position = beeStats.homeHivePosition
 	properMap.add_child(newBee)
+	
+	 
 #endregion

@@ -1,15 +1,51 @@
-extends Control
-
+extends VBoxContainer
+class_name ExpeditionGroupDisplay
 
 var beeGroupText: String
 var beesInGroup: Array
 
+var BeeIcon: Texture2D = preload("res://Images/HoneyBeeIcon.png")
 
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	pass # Replace with function body.
-
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
+func _ready():
 	pass
+
+
+func setLabel(newText: String):
+	$Label.text = newText
+
+
+func replaceBeeGroup(newBees: Array, updateDisplay: bool = true):
+	beesInGroup = newBees
+	
+	if updateDisplay:
+		displayBees()
+
+
+func displayBees():
+	if len(beesInGroup) > $ItemList.max_columns:
+		$ItemList.custom_minimum_size = Vector2(0,180)
+	elif len(beesInGroup) == 0:
+		$ItemList.custom_minimum_size = Vector2(0,0)
+	else:
+		$ItemList.custom_minimum_size = Vector2(0,90)
+		
+	$ItemList.clear()
+	
+	for bee in beesInGroup:
+		$ItemList.add_item(bee.beeStats.beeName, BeeIcon)
+
+
+func getSelectedBees():
+	var beeArray = []
+	for item in $ItemList.get_selected_items():
+		beeArray.append(beesInGroup[item])
+	
+	return beeArray
+
+
+func _on_item_list_empty_clicked(_at_position: Vector2, _mouse_button_index: int) -> void:
+	$ItemList.deselect_all()
+
+
+func clearSelection():
+	$ItemList.deselect_all()

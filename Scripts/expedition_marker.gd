@@ -11,12 +11,14 @@ var selectedExpeditionMarker: String = "0"
 
 const DefaultResourceGatheringPercentage = Vector4(.5, .1, .3, .1)
 # Protected Groups
-const WorldDefault = "WorldDefault"
-const HiveDefault = "HiveDefault"
+const WorldDefault = "World Default"
+const HiveDefault = "Hive Default"
 
 
 func _ready():
 	EventHandler.beeGroupChanged.connect(assignBeeGroup)
+	EventHandler.newSelectedMarker.connect(newSelectedMarker)
+	EventHandler.newGatheringScalar.connect(updateGatheringPercentage)
 	addExpeditionMarker(WorldDefault)
 	addExpeditionMarker(HiveDefault)
 	expeditionMarkers[WorldDefault][1].setVisibility(false)
@@ -65,10 +67,13 @@ func addExpeditionMarker(markerNumber: String, markerPosition=Vector2.ZERO):
 
 #region Gathering Rate Percentage Handling
 func updateGatheringPercentage(expeditionGroup: String, gatheringPercentage: Vector4):
+	if not expeditionMarkers.has(expeditionGroup):
+		addExpeditionMarker(expeditionGroup)
+		
 	if validateGatheringPercentage(gatheringPercentage):
 		expeditionMarkers[expeditionGroup][2] = gatheringPercentage
 	else:
-		print("Gathering Percentage Invalid, scaling to appropriate percentage")
+		# print("Gathering Percentage Invalid, scaling to appropriate percentage")
 		expeditionMarkers[expeditionGroup][2] = gatheringPercentage.normalized()
 	
 	assignBeeGroup(expeditionGroup)
@@ -77,3 +82,7 @@ func updateGatheringPercentage(expeditionGroup: String, gatheringPercentage: Vec
 func validateGatheringPercentage(gatheringPercentage: Vector4) -> bool:
 	return gatheringPercentage.dot(Vector4.ONE) == 1
 #endregion
+
+
+func newSelectedMarker(newMarker:String):
+	selectedExpeditionMarker = newMarker

@@ -10,6 +10,8 @@ const selectResourceNodeDebug = false
 const flowerDetectionDebug = false
 const stateDebugging = false
 
+signal beeBeingDespwaned(theBee)
+
 enum BeeForagingStates {
 	DefaultState,
 	ReturnToHive,
@@ -381,10 +383,12 @@ func reset_state(reason=""):
 		print("Reset State Reason: ", reason)
 
 func deathEffects():
+	cleanUpTasks()
 	queue_free()
 	
 func beeGoesIntoTheHive():
 	EventHandler.beeDeposited(self)
+	cleanUpTasks()
 	queue_free()
 
 func getStats():
@@ -419,7 +423,7 @@ func updateExpedition(markerNumber: String, markerPosition: Vector2, gatheringPe
 		initialExpeditionTravel = true
 
 
-func changeExpeditionGroup(newBeeGroup: String):
+func changeExpeditionGroup(newBeeGroup: String, emitSignal: bool = true):
 	# Needs to change which group it is apart of. 
 	# Involves updating the beeSelectionGroup, its expeditionPosition,
 	# and reassigning all resource node priorities relative to the new expedition
@@ -428,7 +432,8 @@ func changeExpeditionGroup(newBeeGroup: String):
 		set_state(BeeForagingStates.GoIntoHive, "Expedition Group now is nursing")
 	
 	beeStats.beeSelectionGroup = newBeeGroup
-	EventHandler.beeGroupChanged.emit(newBeeGroup)
+	if emitSignal:
+		EventHandler.beeGroupChanged.emit(newBeeGroup)
 
 func reassignPriorities(nextExpeditionPosition):
 	for key in resourceNodePositions.keys():
@@ -445,3 +450,7 @@ func beeWingFlaps():
 	var wingRotation = fmod(timePassed* BeeWingFlapsPerSecond * 30, (maxRotation-minRotation)) - 7
 	$BeeWingLeft.rotation_degrees = wingRotation
 	$BeeWingRight.rotation_degrees = wingRotation * rightWingRotation
+
+
+func cleanUpTasks():
+	beeBeingDespwaned.emit(self)

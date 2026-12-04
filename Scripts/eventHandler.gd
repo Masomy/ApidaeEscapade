@@ -5,6 +5,9 @@ var superDebug = false
 #region signals
 # These are signals that need to be passed between different views.
 
+signal newSelectedMarker(newMarker: String)
+signal newGatheringScalar(expeditionGroup: String, gatheringPercentage: Vector4)
+
 # Signal between the expedition marker telling the bee the marker 
 # position changed
 @warning_ignore("unused_signal")
@@ -77,7 +80,7 @@ var RefinedResourceCost = {
 const BaseRefinementRatio := Vector3(5,3,2) # Refinement ratio: Honey, Bee Bread, Propolis
 var currentRefinementRatio := BaseRefinementRatio
 
-const MaxRefinementOutput : int = 25
+const MaxRefinementOutput : int = 15
 
 const BaseBeeCost := Vector3(100,50,5) # Base Bee Cost in Refined Resources
 
@@ -93,6 +96,7 @@ var hiveMapActive: bool = false
 var worldMapActive: bool = true
 
 
+
 #region Resource Variables
 # Nectar, Water, Pollen, Plant Resin
 # const StartingRawResources: Vector4 = Vector4.INF 
@@ -103,14 +107,14 @@ const StartingRawResources: Vector4 = Vector4(50, 25, 50, 25)
 # const StartingRefinedResources: Vector3 = Vector3(50, 20, 10)
 const StartingRefinedResources: Vector3 = Vector3(1000, 500, 100)
 
-const StartingBees = 5
-const MaxBees = 200
-var currentBees = 5
-
 var maxResources = 100
 var currentRawResources = StartingRawResources
 var currentRefinedResources = StartingRefinedResources
 #endregion
+
+const StartingBees = 5
+const MaxBees = 200
+var currentBees = 5
 
 # Temperature variables and controls
 const BaseLineTemperature = 24
@@ -124,6 +128,14 @@ func getMouseMode():
 func setMouseMode(nextMouseMode):
 	currentMouseMode = nextMouseMode
 #endregion
+
+func updateSelectedHiveCell(hiveCell):
+	if selectedHiveCell != null:
+		selectedHiveCell.deselectCell()
+	
+	selectedHiveCell = hiveCell
+	selectedHiveCell.selectCell()
+	hiveCellSelected.emit(hiveCell.currentState)
 
 #region Building Functions
 func setSelectedBuilding(building: Buildings):
@@ -305,20 +317,3 @@ func updateGlobalTemp():
 func setEntitiesTemperature(specificEntity):
 	specificEntity.setTemperature(currentGlobalTemperature)
 #endregion 
-
-
-func updateSelectedHiveCell(hiveCell):
-	if selectedHiveCell != null:
-		selectedHiveCell.deselectCell()
-	
-	selectedHiveCell = hiveCell
-	selectedHiveCell.selectCell()
-	hiveCellSelected.emit(hiveCell.currentState)
-	
-	
-
-
-# Called when the node enters the scene tree for the first time.
-func _ready():
-	pass # Replace with function body.
-	

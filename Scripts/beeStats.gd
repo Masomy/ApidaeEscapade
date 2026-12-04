@@ -8,8 +8,9 @@ class_name BeeData
 @export var beeName: String
 # Selection Group 0 is the standard forage selection group set to the hive
 # All other selection groups are away from the hive
+#var beeSelectionGroup: String = ExpeditionHandler.HiveDefault
 var beeSelectionGroup: String = ExpeditionHandler.HiveDefault
-
+var beeAccountedFor: bool = false
 
 # Simulation Stats
 var maxHunger = 100

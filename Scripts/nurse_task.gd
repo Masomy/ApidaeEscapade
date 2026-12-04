@@ -49,6 +49,7 @@ func _on_body_entered(body: Node2D) -> void:
 					print("Bee points after: ", body.currentTaskPoints)
 				
 				body.removeTask(position)
+				body.setState(Nurse.NurseStates.TaskPosition, "Bee Completed Task")
 				taskCompleted()
 			else: 
 				if superDebug and beeEnteredDebug:
@@ -77,10 +78,13 @@ func setTaskType(newTaskType: TaskTypes, newRawCost:=Vector4.ZERO, newRefinedCos
 	match taskType:
 		TaskTypes.RefineResources:
 			completionTaskPoints = 10
+			taskPriority = 1
 		TaskTypes.TendToBrood:
 			completionTaskPoints = 300
+			taskPriority = 6
 		TaskTypes.BuildCell:
 			completionTaskPoints = 150
+			taskPriority = 3
 	rawResourceCost = newRawCost
 	refinedResourceCost = newRefinedCost
 	refinedResourcesGained = refinedGain

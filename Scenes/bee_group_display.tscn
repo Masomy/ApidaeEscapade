@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://cf7ca2u4ju7ti"]
+
+[ext_resource type="Script" uid="uid://ckchjbnc6trov" path="res://Scripts/bee_group_display.gd" id="1_2jb8k"]
+
+[node name="BeeGroupDisplay" type="VBoxContainer" unique_id=894994854]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_2jb8k")
+
+[node name="Label" type="Label" parent="." unique_id=569602854]
+layout_mode = 2
+
+[node name="ItemList" type="ItemList" parent="." unique_id=885591508]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/outline_size = 1
+select_mode = 1
+allow_reselect = true
+allow_search = false
+max_columns = 23
+icon_mode = 0
+fixed_icon_size = Vector2i(50, 50)
+
+[connection signal="empty_clicked" from="ItemList" to="." method="_on_item_list_empty_clicked"]

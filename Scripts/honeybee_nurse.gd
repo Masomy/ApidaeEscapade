@@ -6,6 +6,7 @@ const stateDebug = true
 const selectPositionDebug = false
 const taskDetectionDebug = false
 
+signal beeBeingDespwaned(theBee)
 
 enum  NurseStates {Default, RandomPosition, TaskPosition, NearbyRandomPosition, GoForage}
 
@@ -190,6 +191,7 @@ func setState(nextState: NurseStates, reason=""):
 
 
 func deathEffects():
+	cleanUpTasks()
 	queue_free()
 #endregion
 
@@ -216,7 +218,7 @@ func updateExpedition(markerNumber: String, markerPosition: Vector2, gatheringPe
 		beeStats.gatheringRatePercentage = gatheringPercentage
 
 
-func changeExpeditionGroup(newBeeGroup: String):
+func changeExpeditionGroup(newBeeGroup: String, emitSignal:bool = true):
 	# Needs to change which group it is apart of. 
 	# Involves updating the beeSelectionGroup, its expeditionPosition,
 	# and reassigning all resource node priorities relative to the new expedition
@@ -226,8 +228,14 @@ func changeExpeditionGroup(newBeeGroup: String):
 	
 	setState(NurseStates.GoForage, "Going to forage")
 	beeStats.beeSelectionGroup = newBeeGroup
-	EventHandler.beeGroupChanged.emit(newBeeGroup)
+	if emitSignal:
+		EventHandler.beeGroupChanged.emit(newBeeGroup)
 #endregion
 
 func beeGoesOutToForage():
+	cleanUpTasks()
 	queue_free()
+
+
+func cleanUpTasks():
+	beeBeingDespwaned.emit(self)

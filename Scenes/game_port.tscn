@@ -50,7 +50,7 @@ color = Color(0.96, 0.62399995, 0, 1)
 layout_mode = 1
 offset_left = 5.0
 offset_top = 5.0
-offset_right = 1594.0
+offset_right = 1549.0
 offset_bottom = 255.0
 size_flags_horizontal = 0
 size_flags_vertical = 8
@@ -79,16 +79,21 @@ layout_mode = 2
 
 [node name="Show Bees Container" type="ScrollContainer" parent="Main Scene/VBoxContainer/ColorRect/Controls Container" unique_id=1750014740]
 layout_mode = 2
+size_flags_horizontal = 3
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/Show Bees Container" unique_id=764997909]
+[node name="BeeBoxContainer" type="VBoxContainer" parent="Main Scene/VBoxContainer/ColorRect/Controls Container/Show Bees Container" unique_id=764997909]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 
 [node name="MainControlPanel" type="PanelContainer" parent="Main Scene/VBoxContainer/ColorRect" unique_id=1703352968]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -320.0
+offset_left = -368.0
 offset_top = 5.0
 offset_right = -5.0
 offset_bottom = 255.0
@@ -299,6 +304,117 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Cancel"
 
+[node name="BeeSelectionPanel" type="VBoxContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel" unique_id=1325621405]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel" unique_id=589983880]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_right = 5
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer" unique_id=196261963]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer/HBoxContainer" unique_id=485312132]
+layout_mode = 2
+text = "Bee Group:"
+
+[node name="LineEdit" type="LineEdit" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer/HBoxContainer" unique_id=1641423743]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "0"
+
+[node name="MarginContainer3" type="MarginContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel" unique_id=415608392]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_right = 5
+
+[node name="Label" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer3" unique_id=1630386159]
+layout_mode = 2
+text = "Bee Group Gathering Ratio"
+
+[node name="MarginContainer4" type="MarginContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel" unique_id=454129352]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_right = 5
+
+[node name="GridContainer" type="GridContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer4" unique_id=1369969144]
+layout_mode = 2
+columns = 4
+
+[node name="NectarLabel" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer4/GridContainer" unique_id=910860521]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+text = "Nectar:"
+
+[node name="NectarInput" type="SpinBox" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer4/GridContainer" unique_id=1587298185]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 5.0
+rounded = true
+allow_greater = true
+update_on_text_changed = true
+
+[node name="PollenLabel" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer4/GridContainer" unique_id=336375964]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+text = "Pollen:"
+
+[node name="PollenInput" type="SpinBox" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer4/GridContainer" unique_id=1310065579]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 3.0
+rounded = true
+allow_greater = true
+update_on_text_changed = true
+
+[node name="WaterLabel" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer4/GridContainer" unique_id=1905275630]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+text = "Water:"
+
+[node name="WaterInput" type="SpinBox" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer4/GridContainer" unique_id=1978959459]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 1.0
+rounded = true
+allow_greater = true
+update_on_text_changed = true
+
+[node name="ResinLabel" type="Label" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer4/GridContainer" unique_id=15257569]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+text = "Resin"
+
+[node name="ResinInput" type="SpinBox" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer4/GridContainer" unique_id=1308966211]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 1.0
+rounded = true
+allow_greater = true
+update_on_text_changed = true
+
+[node name="MarginContainer2" type="MarginContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel" unique_id=1787646175]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_right = 5
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer2" unique_id=1536795416]
+layout_mode = 2
+
+[node name="AddBeesToGroup" type="Button" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer2/VBoxContainer" unique_id=1603236751]
+layout_mode = 2
+text = "Add Bees To Group"
+
+[node name="ClearSelection" type="Button" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer2/VBoxContainer" unique_id=541834580]
+layout_mode = 2
+text = "Clear Bee Selection"
+
 [node name="ResourceLabels" type="VBoxContainer" parent="Main Scene" unique_id=546606984]
 layout_mode = 1
 anchors_preset = 1
@@ -324,3 +440,6 @@ autowrap_mode = 2
 [connection signal="value_changed" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer/GridContainer/AlliumInput" to="." method="_on_allium_input_value_changed"]
 [connection signal="pressed" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer2/JellyControl1/BuildBee" to="." method="_on_build_bee_pressed"]
 [connection signal="pressed" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/MakeBeePanel/MarginContainer2/JellyControl1/CancelBee" to="." method="_on_cancel_bee_pressed"]
+[connection signal="text_changed" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer/HBoxContainer/LineEdit" to="." method="_on_line_edit_text_changed"]
+[connection signal="pressed" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer2/VBoxContainer/AddBeesToGroup" to="." method="_on_add_bees_to_group_pressed"]
+[connection signal="pressed" from="Main Scene/VBoxContainer/ColorRect/MainControlPanel/BeeSelectionPanel/MarginContainer2/VBoxContainer/ClearSelection" to="." method="_on_clear_selection_pressed"]
