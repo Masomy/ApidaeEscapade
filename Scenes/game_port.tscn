@@ -5,7 +5,6 @@
 [ext_resource type="Texture2D" uid="uid://djt3de553rke3" path="res://Images/HiveCellImage/HoneyComb.png" id="3_beper"]
 [ext_resource type="PackedScene" uid="uid://8qikwakic7nw" path="res://Scenes/hive_map.tscn" id="3_ugmu1"]
 [ext_resource type="Texture2D" uid="uid://c86srmw3p1fq5" path="res://Images/HiveCellImage/BroodCell.png" id="4_lklqm"]
-[ext_resource type="Texture2D" uid="uid://dg08tijniyj1b" path="res://Images/HiveCellImage/CappedCell.png" id="5_u7l8q"]
 [ext_resource type="Texture2D" uid="uid://bkqmftvlanapa" path="res://Images/HiveCellImage/TrashCan.png" id="6_3yt1g"]
 
 [node name="GamePort" type="Node2D" unique_id=399291201]
@@ -113,7 +112,7 @@ offset_transform_position = Vector2(5, 5)
 allow_search = false
 max_text_lines = 2
 auto_height = true
-item_count = 4
+item_count = 3
 max_columns = 4
 same_column_width = true
 icon_mode = 0
@@ -122,10 +121,8 @@ item_0/text = "Honey Comb"
 item_0/icon = ExtResource("3_beper")
 item_1/text = "Brood  Comb"
 item_1/icon = ExtResource("4_lklqm")
-item_2/text = "Padding Comb"
-item_2/icon = ExtResource("5_u7l8q")
-item_3/text = "Delete Comb"
-item_3/icon = ExtResource("6_3yt1g")
+item_2/text = "Delete Comb"
+item_2/icon = ExtResource("6_3yt1g")
 
 [node name="MakeBeePanel" type="VBoxContainer" parent="Main Scene/VBoxContainer/ColorRect/MainControlPanel" unique_id=1097441201]
 unique_name_in_owner = true

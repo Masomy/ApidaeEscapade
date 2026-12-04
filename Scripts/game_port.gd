@@ -12,8 +12,8 @@ const superDebug = true
 const BuildPanelIndexToBuildingState = {
 	0: EventHandler.Buildings.Honey,
 	1: EventHandler.Buildings.Brood,
-	2: EventHandler.Buildings.Padding,
-	3: EventHandler.Buildings.Delete,
+	#2: EventHandler.Buildings.Padding,
+	2: EventHandler.Buildings.Delete,
 }
 
 

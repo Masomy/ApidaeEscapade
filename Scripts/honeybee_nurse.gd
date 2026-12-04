@@ -22,7 +22,7 @@ var currentTaskPoints: float = 50
 # The rotation distance a bee can start moving to the target in radians
 const rotationThreshold = PI/8
 # How many units the bee can be within to be at the target
-const targetDistanceThreshold: int = 1
+const targetDistanceThreshold: int = 10
 
 var currentSearchRadius = beeStats.getStartingSearchRadius() / 2
 
@@ -96,7 +96,7 @@ func crawlingMovement(delta):
 	var targetDistance = (targetPosition-position).length()
 	
 	# The timer should run when the bee is close to its target
-	$NoTaskFound.paused = not targetDistance <= targetDistanceThreshold
+	$NoTaskFound.paused = not (targetDistance <= targetDistanceThreshold)
 	
 	
 	if abs(rotationDifference) <= rotationThreshold and not targetDistance <= targetDistanceThreshold:

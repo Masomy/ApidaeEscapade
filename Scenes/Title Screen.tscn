@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://d241cu3cds6ga"]
+
+[ext_resource type="Texture2D" uid="uid://cvdq3istrbhk1" path="res://Images/WorldBackground.png" id="1_q81kl"]
+[ext_resource type="Texture2D" uid="uid://qfrgusv3llka" path="res://Images/TreeAndHive.png" id="2_qyra1"]
+
+[node name="Title Screen" type="Node2D" unique_id=489570700]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=59118497]
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer" unique_id=714404801]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="CanvasLayer/HBoxContainer" unique_id=1605871570]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+color = Color(0.19607843, 0.5647059, 0.37254903, 1)
+
+[node name="ColorRect2" type="ColorRect" parent="CanvasLayer/HBoxContainer" unique_id=1245475546]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+color = Color(0.176, 0.55, 0.18223333, 1)
+
+[node name="ColorRect3" type="ColorRect" parent="CanvasLayer/HBoxContainer" unique_id=1219314489]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+color = Color(0.4509804, 0.49019608, 0.18431373, 1)
+
+[node name="ColorRect4" type="ColorRect" parent="CanvasLayer/HBoxContainer" unique_id=2071623473]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Background" type="Sprite2D" parent="CanvasLayer" unique_id=1803591375]
+position = Vector2(746, 428)
+texture = ExtResource("1_q81kl")
+
+[node name="Tree" type="Sprite2D" parent="CanvasLayer" unique_id=1615714260]
+position = Vector2(362, 511)
+texture = ExtResource("2_qyra1")

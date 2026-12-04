@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://rnkynd7oip5x" path="res://Scenes/resource_node.tscn" id="2_06vi0"]
 [ext_resource type="PackedScene" uid="uid://blrx2nytl6748" path="res://Scenes/resource_node_generator.tscn" id="3_yc8h2"]
 [ext_resource type="PackedScene" uid="uid://cwq4a4m33s56o" path="res://Scenes/world_map_hive.tscn" id="5_vmcq6"]
+[ext_resource type="Texture2D" uid="uid://cvdq3istrbhk1" path="res://Images/WorldBackground.png" id="7_3jykw"]
 [ext_resource type="PackedScene" uid="uid://cl15cnhu82p87" path="res://Scenes/expeditionTracker.tscn" id="7_ecn11"]
 [ext_resource type="Script" uid="uid://4jendgqpx8tb" path="res://Scripts/WorldMapCamera.gd" id="7_im13u"]
 
@@ -11,10 +12,10 @@
 script = ExtResource("1_k5q3a")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=587286457]
-limit_left = -10000
-limit_top = -10000
-limit_right = 10000
-limit_bottom = 10000
+limit_left = -7500
+limit_top = -7500
+limit_right = 7500
+limit_bottom = 7500
 editor_draw_limits = true
 script = ExtResource("7_im13u")
 isWorldMap = true
@@ -47,29 +48,105 @@ position = Vector2(-1, 1)
 [node name="ExpeditionMarker" parent="." unique_id=902353086 instance=ExtResource("7_ecn11")]
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=2117037045]
-offset_left = -10000.0
-offset_top = -10000.0
-offset_right = 10000.0
-offset_bottom = -9900.0
+offset_left = -10090.0
+offset_top = -7601.0
+offset_right = 9910.0
+offset_bottom = -7301.0
 color = Color(0, 0, 0, 0.7176471)
 
 [node name="ColorRect" type="ColorRect" parent="ColorRect" unique_id=81834447]
 layout_mode = 0
-offset_top = 19900.0
-offset_right = 20000.0
-offset_bottom = 20000.0
+offset_left = -227.0
+offset_top = 14831.0
+offset_right = 19773.0
+offset_bottom = 15131.0
 color = Color(0, 0, 0, 0.7176471)
 
 [node name="ColorRect2" type="ColorRect" parent="." unique_id=322414169]
-offset_left = -10000.0
-offset_top = -10000.0
-offset_right = -9900.0
-offset_bottom = 10000.0
+offset_left = -7669.0
+offset_top = -9955.0
+offset_right = -7369.0
+offset_bottom = 10045.0
 color = Color(0, 0, 0, 0.7176471)
 
 [node name="ColorRect" type="ColorRect" parent="ColorRect2" unique_id=795458878]
 layout_mode = 0
-offset_left = 19900.0
-offset_right = 20000.0
-offset_bottom = 20000.0
+offset_left = 15034.0
+offset_top = -430.0
+offset_right = 15334.0
+offset_bottom = 19570.0
 color = Color(0, 0, 0, 0.7176471)
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1615666190]
+scale = Vector2(1.1212963, 1.1212963)
+texture = ExtResource("7_3jykw")
+
+[node name="Sprite2D5" type="Sprite2D" parent="." unique_id=1308448929]
+position = Vector2(-4000, 0)
+scale = Vector2(1.1212963, 1.1212963)
+texture = ExtResource("7_3jykw")
+
+[node name="Sprite2D6" type="Sprite2D" parent="." unique_id=155324528]
+position = Vector2(4000, 0)
+scale = Vector2(1.1212963, 1.1212963)
+texture = ExtResource("7_3jykw")
+
+[node name="Sprite2D2" type="Sprite2D" parent="." unique_id=1070049116]
+position = Vector2(0, 2000)
+scale = Vector2(1.1212963, 1.1212963)
+texture = ExtResource("7_3jykw")
+
+[node name="Sprite2D9" type="Sprite2D" parent="." unique_id=61933808]
+position = Vector2(-4000, 2000)
+scale = Vector2(1.1212963, 1.1212963)
+texture = ExtResource("7_3jykw")
+
+[node name="Sprite2D10" type="Sprite2D" parent="." unique_id=370181248]
+position = Vector2(4000, 2000)
+scale = Vector2(1.1212963, 1.1212963)
+texture = ExtResource("7_3jykw")
+
+[node name="Sprite2D3" type="Sprite2D" parent="." unique_id=606560569]
+position = Vector2(0, 4000)
+scale = Vector2(1.1212963, 1.1212963)
+texture = ExtResource("7_3jykw")
+
+[node name="Sprite2D4" type="Sprite2D" parent="." unique_id=1442798197]
+position = Vector2(0, -4000)
+scale = Vector2(1.1212963, 1.1212963)
+texture = ExtResource("7_3jykw")
+
+[node name="Sprite2D7" type="Sprite2D" parent="." unique_id=1754717927]
+position = Vector2(0, -2000)
+scale = Vector2(1.1212963, 1.1212963)
+texture = ExtResource("7_3jykw")
+
+[node name="Sprite2D15" type="Sprite2D" parent="." unique_id=415939751]
+position = Vector2(-4000, -2000)
+scale = Vector2(1.1212963, 1.1212963)
+texture = ExtResource("7_3jykw")
+
+[node name="Sprite2D16" type="Sprite2D" parent="." unique_id=1351760751]
+position = Vector2(4000, -2000)
+scale = Vector2(1.1212963, 1.1212963)
+texture = ExtResource("7_3jykw")
+
+[node name="Sprite2D17" type="Sprite2D" parent="." unique_id=1660896761]
+position = Vector2(-4000, -4000)
+scale = Vector2(1.1212963, 1.1212963)
+texture = ExtResource("7_3jykw")
+
+[node name="Sprite2D18" type="Sprite2D" parent="." unique_id=193566930]
+position = Vector2(4000, -4000)
+scale = Vector2(1.1212963, 1.1212963)
+texture = ExtResource("7_3jykw")
+
+[node name="Sprite2D19" type="Sprite2D" parent="." unique_id=646923100]
+position = Vector2(-4000, 4000)
+scale = Vector2(1.1212963, 1.1212963)
+texture = ExtResource("7_3jykw")
+
+[node name="Sprite2D20" type="Sprite2D" parent="." unique_id=969037659]
+position = Vector2(4000, 4000)
+scale = Vector2(1.1212963, 1.1212963)
+texture = ExtResource("7_3jykw")
