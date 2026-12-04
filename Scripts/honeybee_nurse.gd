@@ -6,7 +6,7 @@ const stateDebug = true
 const selectPositionDebug = false
 const taskDetectionDebug = false
 
-signal beeBeingDespwaned(theBee)
+signal beeBeingDespawned(theBee)
 
 enum  NurseStates {Default, RandomPosition, TaskPosition, NearbyRandomPosition, GoForage}
 
@@ -72,9 +72,6 @@ func _process(delta):
 	
 	crawlingMovement(delta)
 	
-	if Input.is_action_just_pressed("reset"):
-		print("Reseting")
-		changeExpeditionGroup("0")
 
 
 func crawlingMovement(delta):
@@ -238,4 +235,4 @@ func beeGoesOutToForage():
 
 
 func cleanUpTasks():
-	beeBeingDespwaned.emit(self)
+	beeBeingDespawned.emit(self)

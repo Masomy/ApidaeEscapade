@@ -10,7 +10,7 @@ const selectResourceNodeDebug = false
 const flowerDetectionDebug = false
 const stateDebugging = false
 
-signal beeBeingDespwaned(theBee)
+signal beeBeingDespawned(theBee)
 
 enum BeeForagingStates {
 	DefaultState,
@@ -365,12 +365,19 @@ func set_state(state: BeeForagingStates, reason=""):
 			print("Reason: ", reason)
 	
 	# The bee is returning to the hive and can not switch state
-	if currentState != BeeForagingStates.ReturnToHive and currentState != BeeForagingStates.GoIntoHive:	
+	if state == BeeForagingStates.GoIntoHive:
+		currentState = state
+		if superDebug and stateDebugging:
+			print("Success: Bee entering Hive")
+	elif currentState != BeeForagingStates.ReturnToHive and currentState != BeeForagingStates.GoIntoHive:
 		currentState = state
 		if superDebug and stateDebugging:
 			print("Success")
-	elif superDebug and stateDebugging:
-		print("Failure: Returning to Hive or going into hive")
+	else: 
+		if superDebug and stateDebugging:
+			print("Failure: The bee is depositing resources")
+	
+	
 			
 	if superDebug and stateDebugging:
 		print("Current State: %d" % currentState)
@@ -429,6 +436,7 @@ func changeExpeditionGroup(newBeeGroup: String, emitSignal: bool = true):
 	# and reassigning all resource node priorities relative to the new expedition
 	# position
 	if newBeeGroup == ExpeditionHandler.HiveDefault:
+		print("Setting State to go into hive")
 		set_state(BeeForagingStates.GoIntoHive, "Expedition Group now is nursing")
 	
 	beeStats.beeSelectionGroup = newBeeGroup
@@ -453,4 +461,4 @@ func beeWingFlaps():
 
 
 func cleanUpTasks():
-	beeBeingDespwaned.emit(self)
+	beeBeingDespawned.emit(self)

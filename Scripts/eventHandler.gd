@@ -152,6 +152,10 @@ func isWorldMapActive():
 func toggleActiveScene():
 	hiveMapActive = not hiveMapActive
 	worldMapActive = not worldMapActive
+	if isWorldMapActive():
+		print("World Map Active")
+	else:
+		print("Hive Map Active")
 	
 func setActiveScene(activeScene: ActiveScenes):
 	hiveMapActive = activeScene == ActiveScenes.HiveMap

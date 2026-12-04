@@ -40,11 +40,16 @@ func _init() -> void:
 
 
 func _ready():
+	print("____________________________________")
+	print("Game Setup")
 	EventHandler.hiveCellSelected.connect(selectProperHivePanel)
 	for x in range(40):
 			buildBeeInHive(null, Vector2.ZERO)
 	updateBeeResourceCostLabel()
-	updateBeeDisplay()
+	updateAllBeeDisplays()
+	print("____________________________________")
+	print("Game Start")
+	
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -83,22 +88,32 @@ func changeBeeGroup(newGroup: String, bee: Node):
 
 
 func beeBeingDespawned(bee: Node):
-	beesByExpeditionGroup[bee.beeStats.beeSelectionGroup].erase(bee)
-	updateBeeDisplay()
+	var beeExpeditionGroup = bee.beeStats.beeSelectionGroup
+	beesByExpeditionGroup[beeExpeditionGroup].erase(bee)
+	updateBeeDisplay(beeExpeditionGroup)
 
 
 #region Manage bee display
 ## Resets the entire bee display instead of just adding a bee group
 # Also updates it visually 
-func updateBeeDisplay():
+func updateAllBeeDisplays():
 	for expeditionGroup in beesByExpeditionGroup.keys():
-		if not expeditionGroupDisplays.has(expeditionGroup):
-			expeditionGroupDisplays[expeditionGroup] = BeeGroupDisplay.instantiate()
-			%BeeBoxContainer.add_child(expeditionGroupDisplays[expeditionGroup])
-			expeditionGroupDisplays[expeditionGroup].setLabel(expeditionGroup)
-			
-		expeditionGroupDisplays[expeditionGroup].replaceBeeGroup(beesByExpeditionGroup[expeditionGroup])
+		updateBeeDisplay(expeditionGroup)
+		
 
+
+func updateBeeDisplay(expeditionGroup: String):
+	if not expeditionGroupDisplays.has(expeditionGroup):
+		makeExpeditionGroupDisplay(expeditionGroup)
+	
+	expeditionGroupDisplays[expeditionGroup].replaceBeeGroup(beesByExpeditionGroup[expeditionGroup])
+
+
+func makeExpeditionGroupDisplay(expeditionGroup: String):
+	expeditionGroupDisplays[expeditionGroup] = BeeGroupDisplay.instantiate()
+	%BeeBoxContainer.add_child(expeditionGroupDisplays[expeditionGroup])
+	expeditionGroupDisplays[expeditionGroup].setLabel(expeditionGroup)
+	
 #endregion
 #endregion
 
@@ -140,6 +155,7 @@ func _on_clear_selection_pressed() -> void:
 
 func _on_add_bees_to_group_pressed() -> void:
 	var newGroup = %BeeSelectionPanel/MarginContainer/HBoxContainer/LineEdit.text
+	var creatingNewGroup = not expeditionGroupDisplays.has(newGroup)
 	
 	for expeditionGroup in expeditionGroupDisplays.keys():
 		var selectedBees = expeditionGroupDisplays[expeditionGroup].getSelectedBees()
@@ -148,7 +164,11 @@ func _on_add_bees_to_group_pressed() -> void:
 			bee.changeExpeditionGroup(newGroup, false)
 	
 	clearAllSelections()
-	updateBeeDisplay()
+	updateAllBeeDisplays()
+	
+	
+	if creatingNewGroup:
+		updateResourceRatio()
 	
 	EventHandler.beeGroupChanged.emit(newGroup)
 
@@ -157,7 +177,7 @@ func _on_line_edit_text_changed(new_text: String) -> void:
 	EventHandler.newSelectedMarker.emit(new_text)
 	
 
-func updateResourceRatio(_value:float):
+func updateResourceRatio(_value:float=0):
 	var group = %BeeSelectionPanel/MarginContainer/HBoxContainer/LineEdit.text
 	var nectar = %BeeSelectionPanel/MarginContainer4/GridContainer/NectarInput.value
 	var water = %BeeSelectionPanel/MarginContainer4/GridContainer/WaterInput.value
@@ -265,7 +285,7 @@ func buildBeeInHive(beeStats: BeeData, beePosition: Vector2):
 		newBee.beeStats = beeStats
 		
 	addBeeToGroup(newBee.beeStats.beeSelectionGroup, newBee)
-	newBee.beeBeingDespwaned.connect(beeBeingDespawned)
+	newBee.beeBeingDespawned.connect(beeBeingDespawned)
 		
 	if not newBee.beeStats.beeAccountedFor:
 		newBee.beeStats.beeAccountedFor = true
@@ -280,7 +300,6 @@ func buildBeeInHive(beeStats: BeeData, beePosition: Vector2):
 		properMap = %ActiveMap.get_children()[0]
 	
 	newBee.position = beePosition
-	
 	properMap.add_child(newBee)
 
 
@@ -290,7 +309,7 @@ func buildBeeInWorld(beeStats: BeeData):
 		newBee.beeStats = beeStats
 	
 	addBeeToGroup(newBee.beeStats.beeSelectionGroup, newBee)
-	newBee.beeBeingDespwaned.connect(beeBeingDespawned)
+	newBee.beeBeingDespawned.connect(beeBeingDespawned)
 	
 	if not newBee.beeStats.beeAccountedFor:
 		newBee.beeStats.beeAccountedFor = true

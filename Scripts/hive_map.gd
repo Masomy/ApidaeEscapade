@@ -111,6 +111,6 @@ func inactiveCameraView():
 
 func _on_area_2d_body_entered(body: Node2D) -> void:
 	if body.is_in_group("Bee"):
-		print("Made it to here body")
-		EventHandler.beeGoesToForage.emit(body.beeStats)
-		body.beeGoesOutToForage()
+		if body.currentState == Nurse.NurseStates.GoForage:
+			EventHandler.beeGoesToForage.emit(body.beeStats)
+			body.beeGoesOutToForage()
