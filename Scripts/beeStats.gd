@@ -22,7 +22,7 @@ var physicalDeclineThreshold: float = .25
 var longevityScalar: float = 1
 
 # Movement Stats
-var movementSpeed: float = 500#200 # Pixels per second, Longevity Scalar
+var movementSpeed: float = 200 # Pixels per second, Longevity Scalar
 var turnRadius: float = PI # Turn radians per second, Longevity Scalar
 
 func getMovementSpeed():

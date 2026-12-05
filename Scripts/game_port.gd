@@ -283,14 +283,16 @@ func buildBeeInHive(beeStats: BeeData, beePosition: Vector2):
 	var newBee: Nurse = BeeNurse.instantiate()
 	if beeStats != null:
 		newBee.beeStats = beeStats
-		
-	addBeeToGroup(newBee.beeStats.beeSelectionGroup, newBee)
+	
+	var beeGroup = newBee.beeStats.beeSelectionGroup
+	addBeeToGroup(beeGroup, newBee)
 	newBee.beeBeingDespawned.connect(beeBeingDespawned)
 		
 	if not newBee.beeStats.beeAccountedFor:
 		newBee.beeStats.beeAccountedFor = true
 		newBee.beeStats.beeName = "Bee %d" % beeNumber
 		beeNumber += 1
+		updateBeeDisplay(beeGroup)
 	
 	var properMap
 	# If the world map is active then the hive map is the inactive map

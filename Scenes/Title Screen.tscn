@@ -1,9 +1,12 @@
 [gd_scene format=3 uid="uid://d241cu3cds6ga"]
 
+[ext_resource type="Script" uid="uid://bmfr6a6j6e7gr" path="res://Scripts/title_screen.gd" id="1_lyuk6"]
 [ext_resource type="Texture2D" uid="uid://cvdq3istrbhk1" path="res://Images/WorldBackground.png" id="1_q81kl"]
 [ext_resource type="Texture2D" uid="uid://qfrgusv3llka" path="res://Images/TreeAndHive.png" id="2_qyra1"]
+[ext_resource type="Texture2D" uid="uid://7jkf4384e4gm" path="res://Images/Title Text.png" id="3_qyra1"]
 
 [node name="Title Screen" type="Node2D" unique_id=489570700]
+script = ExtResource("1_lyuk6")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=59118497]
 
@@ -13,6 +16,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 0
 
 [node name="ColorRect" type="ColorRect" parent="CanvasLayer/HBoxContainer" unique_id=1605871570]
 layout_mode = 2
@@ -36,11 +40,97 @@ color = Color(0.4509804, 0.49019608, 0.18431373, 1)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+color = Color(0.6765, 0.75, 0.59250003, 1)
 
 [node name="Background" type="Sprite2D" parent="CanvasLayer" unique_id=1803591375]
-position = Vector2(746, 428)
+position = Vector2(1259, 570)
 texture = ExtResource("1_q81kl")
 
 [node name="Tree" type="Sprite2D" parent="CanvasLayer" unique_id=1615714260]
 position = Vector2(362, 511)
 texture = ExtResource("2_qyra1")
+
+[node name="Title" type="Sprite2D" parent="CanvasLayer" unique_id=1910595021]
+position = Vector2(1215, 316.00003)
+rotation = 0.064577185
+scale = Vector2(2.404, 3.04)
+texture = ExtResource("3_qyra1")
+
+[node name="NormalButtons" type="HBoxContainer" parent="CanvasLayer" unique_id=216124648]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 200)
+offset_left = 555.0
+offset_top = 531.0
+offset_right = 1365.0
+offset_bottom = 731.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 50
+
+[node name="StartGameButton" type="Button" parent="CanvasLayer/NormalButtons" unique_id=1464152972]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 40
+text = "Game Start"
+
+[node name="GameInstructionsButton" type="Button" parent="CanvasLayer/NormalButtons" unique_id=1491534120]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 40
+button_mask = 3
+text = "Instructions"
+
+[node name="InstructionsPanel" type="PanelContainer" parent="CanvasLayer" unique_id=441748714]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -715.0
+offset_top = -170.0
+offset_right = 715.0
+offset_bottom = 503.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/InstructionsPanel" unique_id=171612055]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_right = 5
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/InstructionsPanel/MarginContainer" unique_id=1592156253]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="CanvasLayer/InstructionsPanel/MarginContainer/VBoxContainer" unique_id=2077888420]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "The goal of Apidae Escapade is to get 5,000 honey to survive the winter.
+Bees will collect raw resources they find and bring them back to the hive.
+Bees in the hive will then refine those resources to build up your hive and bee count.
+
+Controls:
+Use WASD to move the camera around and tab to reset it.
+Clicking on the bottom left swaps between 2 views, the world view and the hive view.
+
+World View:
+While on the world view you can select bees displayed on the bottom screen and change their expedition groups.
+Bees will automatically go and search for flowers around their expediton marker.
+Clicking in the world will put your selected expedition marker down.
+
+Hive View:
+While in the hive view you can build new cells by selecting a build type and clicking on an adjacent cell.
+While not building you can click on brood cells to build new bees. Select the jelly upgrades you want to infuse into the bee."
+autowrap_mode = 2
+
+[node name="CloseInstructionsButton" type="Button" parent="CanvasLayer/InstructionsPanel/MarginContainer/VBoxContainer" unique_id=1867985205]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 20
+text = "Close Instructions
+"
+
+[connection signal="pressed" from="CanvasLayer/NormalButtons/GameInstructionsButton" to="." method="_on_game_instructions_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/InstructionsPanel/MarginContainer/VBoxContainer/CloseInstructionsButton" to="." method="_on_close_instructions_button_pressed"]
