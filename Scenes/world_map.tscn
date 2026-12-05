@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://rdui3kssarkh"]
 
 [ext_resource type="Script" uid="uid://br445b46yd510" path="res://Scripts/world_map.gd" id="1_k5q3a"]
-[ext_resource type="PackedScene" uid="uid://rnkynd7oip5x" path="res://Scenes/resource_node.tscn" id="2_06vi0"]
 [ext_resource type="PackedScene" uid="uid://blrx2nytl6748" path="res://Scenes/resource_node_generator.tscn" id="3_yc8h2"]
 [ext_resource type="PackedScene" uid="uid://cwq4a4m33s56o" path="res://Scenes/world_map_hive.tscn" id="5_vmcq6"]
 [ext_resource type="Texture2D" uid="uid://cvdq3istrbhk1" path="res://Images/WorldBackground.png" id="7_3jykw"]
 [ext_resource type="PackedScene" uid="uid://cl15cnhu82p87" path="res://Scenes/expeditionTracker.tscn" id="7_ecn11"]
 [ext_resource type="Script" uid="uid://4jendgqpx8tb" path="res://Scripts/WorldMapCamera.gd" id="7_im13u"]
+[ext_resource type="PackedScene" uid="uid://ded48pinm18h3" path="res://Scenes/seasonTracker.tscn" id="7_w1i7g"]
 
 [node name="world_map" type="Node2D" unique_id=1798100428]
 script = ExtResource("1_k5q3a")
@@ -20,7 +20,8 @@ editor_draw_limits = true
 script = ExtResource("7_im13u")
 isWorldMap = true
 
-[node name="ColorRect2" type="ColorRect" parent="Camera2D" unique_id=800959473]
+[node name="SeasonRect" type="ColorRect" parent="Camera2D" unique_id=800959473]
+unique_name_in_owner = true
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -35,9 +36,6 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.19607843, 0.5647059, 0.37254903, 1)
 metadata/_edit_use_anchors_ = true
-
-[node name="resource_node" parent="." unique_id=1010546994 instance=ExtResource("2_06vi0")]
-position = Vector2(557, -295)
 
 [node name="resourceNodeSpawner" parent="." unique_id=1467176065 instance=ExtResource("3_yc8h2")]
 position = Vector2(1, 3)
@@ -150,3 +148,5 @@ texture = ExtResource("7_3jykw")
 position = Vector2(4000, 4000)
 scale = Vector2(1.1212963, 1.1212963)
 texture = ExtResource("7_3jykw")
+
+[node name="SeasonTracker" parent="." unique_id=279470829 instance=ExtResource("7_w1i7g")]

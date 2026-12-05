@@ -10,10 +10,27 @@ var beeCount: int = 0
 
 @export var startingBees: int = 1
 
-# Called when the node enters the scene tree for the first time.
+
+var seasonColors: Dictionary[SeasonTracker.Seasons, Color] = {
+	SeasonTracker.Seasons.Spring: Color("32905f"),
+	SeasonTracker.Seasons.Summer: Color("2d8c2e"),
+	SeasonTracker.Seasons.Fall: Color("737d2f"),
+	SeasonTracker.Seasons.Winter: Color("adbf97")
+}
+
+
 func _ready():
 	pass
-	#spawnBees(startingBees)
+	
+
+func _process(_delta: float) -> void:
+	var currentSeason = $SeasonTracker.getCurrentSeason()
+	var nextSeason = $SeasonTracker.getNextSeason()
+	var currentSeasonProgress = $SeasonTracker.getSeasonProgress()
+	var currentSeasonColor = (1 - currentSeasonProgress) * seasonColors[currentSeason]
+	var nextSeasonColor = currentSeasonProgress * seasonColors[nextSeason]
+	
+	%SeasonRect.color = currentSeasonColor + nextSeasonColor
 
 
 func spawnBees(numBees):

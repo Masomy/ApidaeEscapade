@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://ded48pinm18h3"]
+
+[ext_resource type="Script" uid="uid://2auusn51pgw" path="res://Scripts/seasonTracker.gd" id="1_qq825"]
+
+[node name="SeasonTracker" type="Node" unique_id=279470829]
+script = ExtResource("1_qq825")

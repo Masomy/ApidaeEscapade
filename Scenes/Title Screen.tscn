@@ -28,7 +28,7 @@ color = Color(0.19607843, 0.5647059, 0.37254903, 1)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-color = Color(0.176, 0.55, 0.18223333, 1)
+color = Color(0.1764706, 0.54901963, 0.18039216, 1)
 
 [node name="ColorRect3" type="ColorRect" parent="CanvasLayer/HBoxContainer" unique_id=1219314489]
 layout_mode = 2
@@ -40,7 +40,7 @@ color = Color(0.4509804, 0.49019608, 0.18431373, 1)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-color = Color(0.6765, 0.75, 0.59250003, 1)
+color = Color(0.6784314, 0.7490196, 0.5921569, 1)
 
 [node name="Background" type="Sprite2D" parent="CanvasLayer" unique_id=1803591375]
 position = Vector2(1259, 570)
@@ -132,5 +132,6 @@ theme_override_font_sizes/font_size = 20
 text = "Close Instructions
 "
 
+[connection signal="pressed" from="CanvasLayer/NormalButtons/StartGameButton" to="." method="_on_start_game_button_pressed"]
 [connection signal="pressed" from="CanvasLayer/NormalButtons/GameInstructionsButton" to="." method="_on_game_instructions_button_pressed"]
 [connection signal="pressed" from="CanvasLayer/InstructionsPanel/MarginContainer/VBoxContainer/CloseInstructionsButton" to="." method="_on_close_instructions_button_pressed"]

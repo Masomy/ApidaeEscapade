@@ -321,3 +321,11 @@ func updateGlobalTemp():
 func setEntitiesTemperature(specificEntity):
 	specificEntity.setTemperature(currentGlobalTemperature)
 #endregion 
+
+
+func endGame():
+	pass
+
+
+func calculateScore():
+	pass
