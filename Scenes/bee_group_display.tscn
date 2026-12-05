@@ -27,3 +27,4 @@ icon_mode = 0
 fixed_icon_size = Vector2i(50, 50)
 
 [connection signal="empty_clicked" from="ItemList" to="." method="_on_item_list_empty_clicked"]
+[connection signal="multi_selected" from="ItemList" to="." method="_on_item_list_multi_selected"]

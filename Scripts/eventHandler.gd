@@ -53,7 +53,7 @@ enum BeeJelly {Dandelion, Lavender, Poppy, Allium}
 #region Types to costs
 var BuildingInformation = {
 	# Building Enum: rawResourceCost, refinedResourceCost
-	Buildings.Honey: [Vector4(0, 0, 0, 0), Vector3(50, 0, 10)],
+	Buildings.Honey: [Vector4(0, 0, 0, 0), Vector3(25, 0, 5)],
 	Buildings.Brood: [Vector4(0, 0, 0, 0), Vector3(50, 0, 25)],
 	Buildings.Padding: [Vector4(0, 0, 0, 0), Vector3(100, 0, 30)],
 	Buildings.Delete: [Vector4(0, 0, 0, 0), Vector3(0, 0, 0)],
@@ -81,7 +81,7 @@ var RefinedResourceCost = {
 const BaseRefinementRatio := Vector3(5,3,2) # Refinement ratio: Honey, Bee Bread, Propolis
 var currentRefinementRatio := BaseRefinementRatio
 
-const MaxRefinementOutput : int = 15
+const MaxRefinementOutput : int = 10
 
 const BaseBeeCost := Vector3(100,50,5) # Base Bee Cost in Refined Resources
 
@@ -101,12 +101,11 @@ var worldMapActive: bool = true
 #region Resource Variables
 # Nectar, Water, Pollen, Plant Resin
 # const StartingRawResources: Vector4 = Vector4.INF 
-const StartingRawResources: Vector4 = Vector4(50, 25, 50, 25)
+const StartingRawResources: Vector4 = Vector4(200, 25, 100, 50)
 
 # Honey, Bee Bread, Propolis
-# const StartingRefinedResources: Vector3 = Vector3.INF
 # const StartingRefinedResources: Vector3 = Vector3(50, 20, 10)
-const StartingRefinedResources: Vector3 = Vector3(10000, 500, 100)
+const StartingRefinedResources: Vector3 = Vector3(100, 50, 30)
 
 var maxResources = 100
 var currentRawResources = StartingRawResources

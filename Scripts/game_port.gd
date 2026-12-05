@@ -9,11 +9,28 @@ enum ControlDisplay {
 const superDebug = true
 
 
-const BuildPanelIndexToBuildingState = {
+var BuildPanelIndexToBuildingState = {
 	0: EventHandler.Buildings.Honey,
 	1: EventHandler.Buildings.Brood,
 	#2: EventHandler.Buildings.Padding,
 	2: EventHandler.Buildings.Delete,
+}
+
+var BuildPanelToolTips = {
+	0: "Honey Comb:
+		Used to store and refine resources over time
+		Cost:
+			Honey: %.2f
+			Bee Bread: %.2f
+			Propolis: %.2f" % vector3toArray(EventHandler.BuildingInformation[EventHandler.Buildings.Honey][1]),
+	1: "Brood Comb:
+		Used to make new bees
+		Cost:
+			Honey: %.2f
+			Bee Bread: %.2f
+			Propolis: %.2f" % vector3toArray(EventHandler.BuildingInformation[EventHandler.Buildings.Brood][1]),
+	2: "Delete Comb:
+		Deletes the clicked building and refunds some resources",
 }
 
 
@@ -47,6 +64,7 @@ func _ready():
 			buildBeeInHive(null, Vector2.ZERO)
 	updateBeeResourceCostLabel()
 	updateAllBeeDisplays()
+	addToolTips()
 	print("____________________________________")
 	print("Game Start")
 	
@@ -67,6 +85,19 @@ func updateLabels():
 								rawResources[3], refinedResources[0], refinedResources[1], 
 								refinedResources[2], labelInformation[2], labelInformation[3]]
 	$"%resourceLabel".text = updateText
+	%"Time Tracking Label".text = "Time Till Winter:
+		%d:%02d" % getTimeTillWinter()
+
+
+func getTimeTillWinter():
+	var totalTime = $Timer.time_left
+	return [int(totalTime/60), int(fmod(totalTime, 60))]
+	
+
+
+func addToolTips():
+	for x in range(%BuildPanel.item_count):
+		%BuildPanel.set_item_tooltip(x, BuildPanelToolTips[x])
 
 
 #region Manage Bees
@@ -110,9 +141,12 @@ func updateBeeDisplay(expeditionGroup: String):
 
 
 func makeExpeditionGroupDisplay(expeditionGroup: String):
-	expeditionGroupDisplays[expeditionGroup] = BeeGroupDisplay.instantiate()
-	%BeeBoxContainer.add_child(expeditionGroupDisplays[expeditionGroup])
-	expeditionGroupDisplays[expeditionGroup].setLabel(expeditionGroup)
+	var beeDisplay = BeeGroupDisplay.instantiate()
+	expeditionGroupDisplays[expeditionGroup] = beeDisplay
+	%BeeBoxContainer.add_child(beeDisplay)
+	beeDisplay.setLabel(expeditionGroup)
+	beeDisplay.bee_selected.connect(beeSelected)
+	
 	
 #endregion
 #endregion
@@ -147,6 +181,10 @@ func selectProperHivePanel(selectedCellState: HiveCell.CellState):
 func clearAllSelections():
 	for expeditionGroup in expeditionGroupDisplays.keys():
 		expeditionGroupDisplays[expeditionGroup].clearSelection()
+
+
+func beeSelected():
+	setControlPanel(ControlDisplay.Selection)
 
 
 func _on_clear_selection_pressed() -> void:
@@ -216,6 +254,7 @@ func updateBeeResourceCostLabel():
 
 
 func _on_build_bee_pressed() -> void:
+	print("Build Bee Button Pressed")
 	EventHandler.selectedHiveCell.buildBee(selectedJellyAmounts)
 
 
@@ -336,3 +375,10 @@ func buildBeeInWorld(beeStats: BeeData):
 
 func _on_end_game_button_pressed() -> void:
 	EventHandler.endGame()
+
+
+func vector3toArray(theVector: Vector3):
+	var finished = []
+	for x in range(3):
+		finished.append(theVector[x])
+	return finished

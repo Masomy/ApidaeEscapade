@@ -4,20 +4,22 @@ const superDebug = false
 
 const spawnRangeSize: int = 500
 
+const ResourceModification = 3
+
 const seasonStatistics: Dictionary = {
 	"Spring": {
 		# Timing Specifics
 		# pass
 		# Cluster Specifics
 		# How far apart the resource nodes can be from the cluster center
-		"clusterMagnitudeRange": [100, 1000], 
+		"clusterMagnitudeRange": [100, 500], 
 		# The amount of resource nodes to spawn in a cluster
 		# Uses a gaussian distribution: mean, deviation, min, max
-		"numResourceNodeRange": [2, 3, 1, 10], 
+		"numResourceNodeRange": [3, 3, 1, 10], 
 		
 		# Resource Node Specifics
 		# Offered Resources: Nectar, Water, Pollen, Plant Resin
-		"offeredResources": Vector4(75, 18.75, 37.5, 18.75),
+		"offeredResources": Vector4(125, 18.75, 37.5, 18.75),
 		"offeredResourcesVariation": [[.8, 1.2], [.8, 1.2], [.8, 1.2], [.8, 1.2]],
 		"gain": Vector4(.5, .1, .25, .1),
 		"gainVariation": [[1, 1], [1, 1], [1, 1], [1, 1]],
@@ -85,14 +87,14 @@ func createResourceNode(nodePosition: Vector2):
 		currentSeasonStatistics["offeredResources"], 
 		currentSeasonStatistics["offeredResourcesVariation"]
 	)
-	currentNode.offeredResources = givenResources
+	currentNode.offeredResources = givenResources * ResourceModification
 	currentNode.totalStartingResources = givenResources.dot(Vector4.ONE)
 	
 	var resourceGain = randomizeVector4(
 		currentSeasonStatistics["gain"],
 		currentSeasonStatistics["gainVariation"]
 	)
-	currentNode.resourceGain = resourceGain
+	currentNode.resourceGain = resourceGain * ResourceModification
 	
 	var longevity = currentSeasonStatistics["longevity"]
 	var longevityVariation = currentSeasonStatistics["longevityVariation"]

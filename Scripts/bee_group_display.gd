@@ -1,6 +1,8 @@
 extends VBoxContainer
 class_name ExpeditionGroupDisplay
 
+signal bee_selected()
+
 var beeGroupText: String
 var beesInGroup: Array
 
@@ -32,7 +34,8 @@ func displayBees():
 	$ItemList.clear()
 	
 	for bee in beesInGroup:
-		$ItemList.add_item(bee.beeStats.beeName, BeeIcon)
+		var index = $ItemList.add_item(bee.beeStats.beeName, BeeIcon)
+		$ItemList.set_item_tooltip(index, bee.beeStats.tooltip)
 
 
 func getSelectedBees():
@@ -49,3 +52,7 @@ func _on_item_list_empty_clicked(_at_position: Vector2, _mouse_button_index: int
 
 func clearSelection():
 	$ItemList.deselect_all()
+	
+
+func _on_item_list_multi_selected(_index: int, _selected: bool) -> void:
+	bee_selected.emit()

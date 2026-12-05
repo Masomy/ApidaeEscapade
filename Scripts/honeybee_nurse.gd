@@ -131,10 +131,17 @@ func selectNextTask():
 	
 	
 	var highestPriority = -INF
-	for priority in taskPositions.values():
-		if priority > highestPriority: highestPriority = priority
+	var potentialTasks = []
+	for task in taskPositions.keys():
+		if taskPositions[task] > highestPriority: 
+			highestPriority = taskPositions[task]
+			potentialTasks = [task]
+		elif taskPositions[task] == highestPriority:
+			potentialTasks.append(task)
 	
-	bestPosition = taskPositions.find_key(highestPriority)
+	
+	
+	bestPosition = potentialTasks[randi_range(0, len(potentialTasks)-1)]
 	
 	if bestPosition != null:
 		targetPosition = bestPosition

@@ -79,12 +79,15 @@ func setTaskType(newTaskType: TaskTypes, newRawCost:=Vector4.ZERO, newRefinedCos
 		TaskTypes.RefineResources:
 			completionTaskPoints = 10
 			taskPriority = 1
+			$AnimatedSprite2D.frame = 1
 		TaskTypes.TendToBrood:
 			completionTaskPoints = 300
 			taskPriority = 6
+			$AnimatedSprite2D.frame = 0
 		TaskTypes.BuildCell:
 			completionTaskPoints = 150
 			taskPriority = 3
+			$AnimatedSprite2D.frame = 1
 	rawResourceCost = newRawCost
 	refinedResourceCost = newRefinedCost
 	refinedResourcesGained = refinedGain

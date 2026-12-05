@@ -1,10 +1,25 @@
 [gd_scene format=3 uid="uid://dr37f3dfa1w2a"]
 
 [ext_resource type="Script" uid="uid://bduixda618lwf" path="res://Scripts/nurse_task.gd" id="1_ojk5t"]
-[ext_resource type="Texture2D" uid="uid://j7pawnkamwa1" path="res://icon.svg" id="2_aycqo"]
+[ext_resource type="Texture2D" uid="uid://o6bit6jkd2bc" path="res://Images/BeeLarvae.png" id="2_ry40w"]
+[ext_resource type="Texture2D" uid="uid://be2auw1ui1oog" path="res://Images/Refinement.png" id="3_4hrt4"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_b40df"]
 radius = 2.7999997
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ni6eq"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_ry40w")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_4hrt4")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
 
 [node name="NurseTask" type="Area2D" unique_id=1167793064 groups=["NurseTask"]]
 collision_layer = 16
@@ -14,8 +29,10 @@ script = ExtResource("1_ojk5t")
 scale = Vector2(10, 10)
 shape = SubResource("CircleShape2D_b40df")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1372254656]
-scale = Vector2(0.3, 0.3)
-texture = ExtResource("2_aycqo")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=306438467]
+position = Vector2(2.7500014, 1.5)
+scale = Vector2(0.525, 0.45)
+sprite_frames = SubResource("SpriteFrames_ni6eq")
+frame = 1
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]

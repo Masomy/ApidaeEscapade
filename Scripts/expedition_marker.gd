@@ -11,7 +11,7 @@ var selectedExpeditionMarker: String = "0"
 
 const DefaultResourceGatheringPercentage = Vector4(.5, .1, .3, .1)
 # Protected Groups
-const WorldDefault = "World Default"
+const WorldDefault = "World"
 const HiveDefault = "Hive"
 
 

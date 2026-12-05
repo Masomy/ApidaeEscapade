@@ -76,8 +76,8 @@ var waitingToBuild: bool = false
 
 # Refinement Task Variables
 var ableToRefine = false
-const RefinementTaskMinTime = 10
-const RefinementTaskMaxTime = 30
+const RefinementTaskMinTime = 7
+const RefinementTaskMaxTime = 20
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
@@ -370,6 +370,7 @@ func _on_spawn_refinement_task_timeout() -> void:
 func buildBee(jellyAmounts: Vector4):
 	# Check you don't have a task going on already
 	if currentCellTask != null or not $BeeCanSpawn.is_stopped():
+		print("There is a task going already")
 		return
 	
 	# Check if you have the resources, if you don't stop
@@ -401,7 +402,9 @@ func _on_bee_can_spawn_timeout() -> void:
 
 func progressBeeSpawn():
 	if canSpawnBee:
+		print("Bee Spawned")
 		EventHandler.beeGoesToNurse.emit(newBeeStats, global_position)
+		canSpawnBee = false
 	else:
 		canSpawnBee = true
 #endregion	

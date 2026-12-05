@@ -4,10 +4,12 @@ const superDebug = false
 
 signal resourceNodeDied(location)
 
+const ResourceModification = 3
+
 const maxSize = 3 # Equates to about 300 resources
 const minSize = .1 # Equates to 10 resources
-const maxSizeResouces = 700
-const minSizeResources = 10
+const maxSizeResouces = 700.0 * ResourceModification
+const minSizeResources = 10.0
 
 
 # Old Age threshold, the percentage of its life lived
