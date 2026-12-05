@@ -43,7 +43,7 @@ func _ready():
 	print("____________________________________")
 	print("Game Setup")
 	EventHandler.hiveCellSelected.connect(selectProperHivePanel)
-	for x in range(40):
+	for x in range(EventHandler.StartingBees):
 			buildBeeInHive(null, Vector2.ZERO)
 	updateBeeResourceCostLabel()
 	updateAllBeeDisplays()
@@ -292,6 +292,7 @@ func buildBeeInHive(beeStats: BeeData, beePosition: Vector2):
 		newBee.beeStats.beeAccountedFor = true
 		newBee.beeStats.beeName = "Bee %d" % beeNumber
 		beeNumber += 1
+		EventHandler.currentBees += 1
 		updateBeeDisplay(beeGroup)
 	
 	var properMap
@@ -316,6 +317,7 @@ func buildBeeInWorld(beeStats: BeeData):
 	if not newBee.beeStats.beeAccountedFor:
 		newBee.beeStats.beeAccountedFor = true
 		newBee.beeStats.beeName = "Bee %d" % beeNumber
+		EventHandler.currentBees += 1
 		beeNumber += 1
 	
 	var properMap
@@ -330,3 +332,7 @@ func buildBeeInWorld(beeStats: BeeData):
 	
 	 
 #endregion
+
+
+func _on_end_game_button_pressed() -> void:
+	EventHandler.endGame()

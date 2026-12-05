@@ -170,6 +170,11 @@ func setState(state: CellState, reason=""):
 	updateStateStats(state)
 	stateChanged.emit(position, currentState != CellState.Empty)
 	
+	if currentState == CellState.Empty:
+		EventHandler.currentTiles -= 1
+	else:
+		EventHandler.currentTiles += 1
+	
 	if currentState == CellState.Honey:
 		ableToRefine = true
 	else:

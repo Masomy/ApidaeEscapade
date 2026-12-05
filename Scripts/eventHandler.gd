@@ -4,8 +4,9 @@ var superDebug = false
 
 #region signals
 # These are signals that need to be passed between different views.
-
+@warning_ignore("unused_signal")
 signal newSelectedMarker(newMarker: String)
+@warning_ignore("unused_signal")
 signal newGatheringScalar(expeditionGroup: String, gatheringPercentage: Vector4)
 
 # Signal between the expedition marker telling the bee the marker 
@@ -105,16 +106,28 @@ const StartingRawResources: Vector4 = Vector4(50, 25, 50, 25)
 # Honey, Bee Bread, Propolis
 # const StartingRefinedResources: Vector3 = Vector3.INF
 # const StartingRefinedResources: Vector3 = Vector3(50, 20, 10)
-const StartingRefinedResources: Vector3 = Vector3(1000, 500, 100)
+const StartingRefinedResources: Vector3 = Vector3(10000, 500, 100)
 
 var maxResources = 100
 var currentRawResources = StartingRawResources
 var currentRefinedResources = StartingRefinedResources
 #endregion
 
-const StartingBees = 5
+const StartingBees = 10
 const MaxBees = 200
-var currentBees = 5
+var currentBees = 0
+var currentTiles = 2600 # Set to 2600 because thats the number of starting tiles which decrement by 1
+
+#region Score Variables
+const singleBeeScore = 200
+const singleTileScore = 100
+const unrefinedResourceScore = .5
+const refinedResourceScore = 1
+const neededHoneyStockPile = 5000
+var hasWon
+var totalScore = 0
+#endregion
+
 
 # Temperature variables and controls
 const BaseLineTemperature = 24
@@ -295,6 +308,12 @@ func refineCurrentRefinementRatio():
 	
 	# Note: You can make each of these functions smarter by including in the else
 	# statements the reduced amount of resources you could make
+	if hasResources(propolisCost):
+		spendResources(propolisCost)
+		currentRefinedResources[2] += amountRefined[2]
+	else:
+		return
+	
 	if hasResources(honeyCost):
 		spendResources(honeyCost)
 		currentRefinedResources[0] += amountRefined[0]
@@ -306,10 +325,6 @@ func refineCurrentRefinementRatio():
 		currentRefinedResources[1] += amountRefined[1]
 	else:
 		return
-		
-	if hasResources(propolisCost):
-		spendResources(propolisCost)
-		currentRefinedResources[2] += amountRefined[2]
 #endregion
 
 #endregion
@@ -324,8 +339,30 @@ func setEntitiesTemperature(specificEntity):
 
 
 func endGame():
-	pass
+	hasWon = currentRefinedResources[0] >= neededHoneyStockPile
+	#calculateScore()
+	get_tree().change_scene_to_file("res://Scenes/score_screen.tscn")
 
 
 func calculateScore():
-	pass
+	totalScore = 0
+	totalScore += currentRawResources.dot(Vector4.ONE) * unrefinedResourceScore
+	totalScore += currentRefinedResources.dot(Vector3.ONE) * refinedResourceScore
+	totalScore -= refinedResourceScore * neededHoneyStockPile 
+	totalScore += currentBees * singleBeeScore
+	totalScore += currentTiles * singleTileScore
+	
+
+func getIndividualScores():
+	var score = 0
+	var rawResourceScoreTemp = currentRawResources.dot(Vector4.ONE) * unrefinedResourceScore
+	score += rawResourceScoreTemp
+	var refinedResourceScoreTemp = currentRefinedResources.dot(Vector3.ONE) * refinedResourceScore
+	refinedResourceScoreTemp -= refinedResourceScore * neededHoneyStockPile 
+	score += refinedResourceScoreTemp
+	var beeScore = currentBees * singleBeeScore
+	score += beeScore
+	var hiveScore = currentTiles * singleTileScore
+	score += hiveScore
+	return [rawResourceScoreTemp, refinedResourceScoreTemp, beeScore, hiveScore, score]
+	

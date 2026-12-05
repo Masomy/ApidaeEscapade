@@ -1,0 +1,80 @@
+[gd_scene format=3 uid="uid://eywa36oqd2bo"]
+
+[ext_resource type="Texture2D" uid="uid://pxhsymyg6m0p" path="res://Images/HiveMapBackground.png" id="1_5t2mo"]
+[ext_resource type="Script" uid="uid://bdr338scwywc3" path="res://Scripts/score_screen.gd" id="1_wxe1p"]
+
+[node name="Score Screen" type="Node2D" unique_id=284457446]
+script = ExtResource("1_wxe1p")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=383036695]
+
+[node name="Sprite2D" type="Sprite2D" parent="CanvasLayer" unique_id=68148985]
+position = Vector2(922, 538)
+texture = ExtResource("1_5t2mo")
+
+[node name="Score Panel" type="PanelContainer" parent="CanvasLayer" unique_id=1963931761]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -715.0
+offset_top = -314.5
+offset_right = 715.0
+offset_bottom = 314.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/Score Panel" unique_id=730144826]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_right = 5
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/Score Panel/MarginContainer" unique_id=1311053615]
+layout_mode = 2
+
+[node name="WinLossLabel" type="Label" parent="CanvasLayer/Score Panel/MarginContainer/VBoxContainer" unique_id=401723251]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+autowrap_mode = 2
+
+[node name="ColonyDescriptionLabel" type="Label" parent="CanvasLayer/Score Panel/MarginContainer/VBoxContainer" unique_id=1650901720]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+autowrap_mode = 2
+
+[node name="BigScoreLabel" type="Label" parent="CanvasLayer/Score Panel/MarginContainer/VBoxContainer" unique_id=2112340625]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Your Score:"
+autowrap_mode = 2
+
+[node name="ScoreLabel" type="Label" parent="CanvasLayer/Score Panel/MarginContainer/VBoxContainer" unique_id=151501214]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+autowrap_mode = 2
+
+[node name="PlayAgain Button" type="Button" parent="CanvasLayer/Score Panel/MarginContainer/VBoxContainer" unique_id=212514399]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 20
+text = "Play Again?
+"
+
+[node name="Label" type="Label" parent="CanvasLayer" unique_id=1335376527]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[connection signal="pressed" from="CanvasLayer/Score Panel/MarginContainer/VBoxContainer/PlayAgain Button" to="." method="_on_play_again_button_pressed"]

@@ -390,6 +390,7 @@ func reset_state(reason=""):
 		print("Reset State Reason: ", reason)
 
 func deathEffects():
+	EventHandler.currentBees -= 1
 	cleanUpTasks()
 	queue_free()
 	

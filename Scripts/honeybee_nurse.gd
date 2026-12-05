@@ -188,6 +188,7 @@ func setState(nextState: NurseStates, reason=""):
 
 
 func deathEffects():
+	EventHandler.currentBees -= 1
 	cleanUpTasks()
 	queue_free()
 #endregion

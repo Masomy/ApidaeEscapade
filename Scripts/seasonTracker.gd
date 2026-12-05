@@ -1,6 +1,8 @@
 extends Node
 class_name SeasonTracker
 
+const superDebug = false
+
 enum Seasons {
 	Spring,
 	Summer,
@@ -48,11 +50,13 @@ func getNextSeason() -> Seasons:
 
 func nextSeason():
 	if currentSeason == Seasons.Winter:
-		print("Game end")
+		if superDebug:
+			print("Game end")
 		endGame()
 		return
 	
-	print("Next Season!")
+	if superDebug:
+		print("Next Season!")
 	
 	currentSeason = (currentSeason + 1) as Seasons
 	currentSeconds = 0
