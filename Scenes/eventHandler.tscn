@@ -1,9 +1,15 @@
 [gd_scene format=3 uid="uid://btpp6v2273vig"]
 
 [ext_resource type="Script" uid="uid://hchfyxoba15l" path="res://Scripts/eventHandler.gd" id="1_12e3n"]
+[ext_resource type="AudioStream" uid="uid://ceorse4fs7j5h" path="res://Sounds/twotwice-spring-breeze-beautiful-inspiring-piano-background-music-493254.mp3" id="2_wycn8"]
 
 [node name="eventHandler" type="Node" unique_id=1705825018]
 script = ExtResource("1_12e3n")
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=708548865]
+stream = ExtResource("2_wycn8")
+autoplay = true
+parameters/looping = true
 
 [connection signal="beeDepositedResources" from="." to="." method="beeDeposited"]
 [connection signal="hiveCellStorageChanged" from="." to="." method="updateMaxResources"]

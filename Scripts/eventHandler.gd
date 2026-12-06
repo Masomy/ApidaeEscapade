@@ -62,10 +62,10 @@ var BuildingInformation = {
 
 var BeeJellyCost = {
 	# Refined Resources
-	BeeJelly.Dandelion: Vector3(2, 2, 1),
-	BeeJelly.Lavender:  Vector3(2, 1, 1),
-	BeeJelly.Poppy: 	Vector3(2, 2, 1),
-	BeeJelly.Allium: 	Vector3(2, 0, 2)
+	BeeJelly.Dandelion: Vector3(1, 2, 1),
+	BeeJelly.Lavender:  Vector3(1, 1, 1),
+	BeeJelly.Poppy: 	Vector3(1, 2, 1),
+	BeeJelly.Allium: 	Vector3(1, 0, 2)
 }
 
 var RefinedResourceCost = {
@@ -83,7 +83,7 @@ var currentRefinementRatio := BaseRefinementRatio
 
 const MaxRefinementOutput : int = 10
 
-const BaseBeeCost := Vector3(100,50,5) # Base Bee Cost in Refined Resources
+const BaseBeeCost := Vector3(75,25,5) # Base Bee Cost in Refined Resources
 
 
 const BuildingRefundAmount: float = .5
@@ -100,11 +100,9 @@ var worldMapActive: bool = true
 
 #region Resource Variables
 # Nectar, Water, Pollen, Plant Resin
-# const StartingRawResources: Vector4 = Vector4.INF 
 const StartingRawResources: Vector4 = Vector4(200, 25, 100, 50)
 
 # Honey, Bee Bread, Propolis
-# const StartingRefinedResources: Vector3 = Vector3(50, 20, 10)
 const StartingRefinedResources: Vector3 = Vector3(100, 50, 30)
 
 var maxResources = 100
@@ -122,7 +120,7 @@ const singleBeeScore = 200
 const singleTileScore = 100
 const unrefinedResourceScore = .5
 const refinedResourceScore = 1
-const neededHoneyStockPile = 5000
+const neededHoneyStockPile = 1500
 var hasWon
 var totalScore = 0
 #endregion
@@ -310,20 +308,14 @@ func refineCurrentRefinementRatio():
 	if hasResources(propolisCost):
 		spendResources(propolisCost)
 		currentRefinedResources[2] += amountRefined[2]
-	else:
-		return
 	
 	if hasResources(honeyCost):
 		spendResources(honeyCost)
 		currentRefinedResources[0] += amountRefined[0]
-	else:
-		return
 
 	if hasResources(beeBreadCost):
 		spendResources(beeBreadCost)
 		currentRefinedResources[1] += amountRefined[1]
-	else:
-		return
 #endregion
 
 #endregion
@@ -364,4 +356,13 @@ func getIndividualScores():
 	var hiveScore = currentTiles * singleTileScore
 	score += hiveScore
 	return [rawResourceScoreTemp, refinedResourceScoreTemp, beeScore, hiveScore, score]
+	
+
+var currentAudioTime = 0.0
+func pauseAduio(status: bool):
+	if not status:
+		currentAudioTime = $AudioStreamPlayer.get_playback_position()
+		$AudioStreamPlayer.playing = status	
+	else:
+		$AudioStreamPlayer.play(currentAudioTime)
 	

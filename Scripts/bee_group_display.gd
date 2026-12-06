@@ -34,8 +34,9 @@ func displayBees():
 	$ItemList.clear()
 	
 	for bee in beesInGroup:
-		var index = $ItemList.add_item(bee.beeStats.beeName, BeeIcon)
-		$ItemList.set_item_tooltip(index, bee.beeStats.tooltip)
+		if bee != null:
+			var index = $ItemList.add_item(bee.beeStats.beeName, BeeIcon)
+			$ItemList.set_item_tooltip(index, bee.beeStats.tooltip)
 
 
 func getSelectedBees():

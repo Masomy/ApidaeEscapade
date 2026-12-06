@@ -445,6 +445,7 @@ func changeExpeditionGroup(newBeeGroup: String, emitSignal: bool = true):
 		EventHandler.beeGroupChanged.emit(newBeeGroup)
 
 func reassignPriorities(nextExpeditionPosition):
+	resourceNodePositions = {}
 	for key in resourceNodePositions.keys():
 		resourceNodePositions[key] -= assignDistancePriority(beeStats.expeditionPosition)
 		resourceNodePositions[key] += assignDistancePriority(nextExpeditionPosition)

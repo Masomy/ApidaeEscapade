@@ -56,7 +56,7 @@ rotation = 0.064577185
 scale = Vector2(2.404, 3.04)
 texture = ExtResource("3_qyra1")
 
-[node name="NormalButtons" type="HBoxContainer" parent="CanvasLayer" unique_id=216124648]
+[node name="NormalButtons" type="VBoxContainer" parent="CanvasLayer" unique_id=361808506]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 200)
 offset_left = 555.0
@@ -66,20 +66,30 @@ offset_bottom = 731.0
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_vertical = 4
-theme_override_constants/separation = 50
 
 [node name="StartGameButton" type="Button" parent="CanvasLayer/NormalButtons" unique_id=1464152972]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 40
 text = "Game Start"
 
-[node name="GameInstructionsButton" type="Button" parent="CanvasLayer/NormalButtons" unique_id=1491534120]
+[node name="SmallButtons" type="HBoxContainer" parent="CanvasLayer/NormalButtons" unique_id=216124648]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="GameInstructionsButton" type="Button" parent="CanvasLayer/NormalButtons/SmallButtons" unique_id=1491534120]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 40
 button_mask = 3
 text = "Instructions"
+
+[node name="CreditsButton" type="Button" parent="CanvasLayer/NormalButtons/SmallButtons" unique_id=55524017]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 40
+text = "Credits"
 
 [node name="InstructionsPanel" type="PanelContainer" parent="CanvasLayer" unique_id=441748714]
 unique_name_in_owner = true
@@ -105,9 +115,10 @@ theme_override_constants/margin_right = 5
 layout_mode = 2
 
 [node name="Label" type="Label" parent="CanvasLayer/InstructionsPanel/MarginContainer/VBoxContainer" unique_id=2077888420]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "The goal of Apidae Escapade is to get 5,000 honey to survive the winter.
+text = "The goal of Apidae Escapade is to get 1,500 honey to survive the winter.
 Bees will collect raw resources they find and bring them back to the hive.
 Bees in the hive will then refine those resources to build up your hive and bee count.
 
@@ -126,6 +137,7 @@ While not building you can click on brood cells to build new bees. Select the je
 autowrap_mode = 2
 
 [node name="CloseInstructionsButton" type="Button" parent="CanvasLayer/InstructionsPanel/MarginContainer/VBoxContainer" unique_id=1867985205]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_font_sizes/font_size = 20
@@ -133,5 +145,6 @@ text = "Close Instructions
 "
 
 [connection signal="pressed" from="CanvasLayer/NormalButtons/StartGameButton" to="." method="_on_start_game_button_pressed"]
-[connection signal="pressed" from="CanvasLayer/NormalButtons/GameInstructionsButton" to="." method="_on_game_instructions_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/NormalButtons/SmallButtons/GameInstructionsButton" to="." method="_on_game_instructions_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/NormalButtons/SmallButtons/CreditsButton" to="." method="_on_credits_button_pressed"]
 [connection signal="pressed" from="CanvasLayer/InstructionsPanel/MarginContainer/VBoxContainer/CloseInstructionsButton" to="." method="_on_close_instructions_button_pressed"]

@@ -159,6 +159,7 @@ func setControlPanel(activeControls: ControlDisplay):
 			%BeeSelectionPanel.visible = true
 			%BuildPanel.visible = false
 			%MakeBeePanel.visible = false
+			_on_build_panel_empty_clicked(Vector2.ZERO, 0)
 		ControlDisplay.BuildHiveCells:
 			%BuildPanel.visible = true
 			%BeeSelectionPanel.visible = false
@@ -382,3 +383,7 @@ func vector3toArray(theVector: Vector3):
 	for x in range(3):
 		finished.append(theVector[x])
 	return finished
+
+
+func _on_audio_button_toggled(toggled_on: bool) -> void:
+	EventHandler.pauseAduio(toggled_on)

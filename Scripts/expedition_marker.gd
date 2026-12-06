@@ -9,7 +9,7 @@ var expeditionMarkers: Dictionary[String, Array] = {}
 
 var selectedExpeditionMarker: String = "0"
 
-const DefaultResourceGatheringPercentage = Vector4(.5, .1, .3, .1)
+const DefaultResourceGatheringPercentage = Vector4(.5, .1, .1, .1)
 # Protected Groups
 const WorldDefault = "World"
 const HiveDefault = "Hive"

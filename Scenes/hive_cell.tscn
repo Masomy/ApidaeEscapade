@@ -92,7 +92,6 @@ wait_time = 5.0
 
 [node name="SpawnRefinementTask" type="Timer" parent="." unique_id=662410028]
 wait_time = 5.0
-one_shot = true
 
 [connection signal="mouse_entered" from="." to="." method="_on_mouse_entered"]
 [connection signal="mouse_exited" from="." to="." method="_on_mouse_exited"]

@@ -77,7 +77,7 @@ var waitingToBuild: bool = false
 # Refinement Task Variables
 var ableToRefine = false
 const RefinementTaskMinTime = 7
-const RefinementTaskMaxTime = 20
+const RefinementTaskMaxTime = 15
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
@@ -177,9 +177,10 @@ func setState(state: CellState, reason=""):
 	
 	if currentState == CellState.Honey:
 		ableToRefine = true
+		startRefinementTimer()
 	else:
 		ableToRefine = false
-	startRefinementTimer()
+	
 	
 	waitingToBuild = false
 	buildingSpriteIsVisible = false
